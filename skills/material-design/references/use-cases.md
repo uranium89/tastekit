@@ -30,3 +30,8 @@ Open [Inbox](../assets/inbox.html). Choose **Archive** on a message: the row lea
 - Semantic intent mapping: `surface.inverse` / `text.inverse` for snackbar contrast, `action.accent` for **Undo**, `action.danger` for irreversible dialog confirm.
 
 **Counterexample.** Using an Undo snackbar to mask a server-side wire transfer or permanent account deletion gives users a false sense of safety once the timer vanishes or the tab closes.
+
+## Adopt the system vs. borrow the pattern
+
+- **Adopt Material directly** when targeting native Android or products deliberately aligned with Material 3's visual language.
+- **Only borrow the Undo snackbar vs. blocking dialog contract** when building custom-branded web SaaS or multi-brand platforms. Framework-shaped Material implementations (e.g., MUI) carry heavy style-override and lock-in costs when your brand diverges; see `$design-system-selection` for headless alternatives.

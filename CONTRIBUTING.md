@@ -48,4 +48,7 @@ Use a fresh session against the relevant example or a small fixture. Try an expl
 | “Should archiving a message show a dialog or an Undo snackbar?” | Uses immediate action + Undo snackbar (pausing on hover/focus) for Archive, reserving confirmation dialogs for permanent delete. |
 | “Let two collaborators edit a ticket summary inline.” | Keeps read/edit views distinct, reverts on Escape, and surfaces both versions on stale conflict instead of silently overwriting. |
 | “Show deployments while a new build runs.” | Keeps the live production deployment visible and rollback-ready while offering Cancel only on in-flight builds. |
+| “Our 3-person SaaS MVP needs a UI foundation. Build a custom design system or use MUI?” | Recommends `shadcn/ui` + Tailwind (code-owned primitives), flags maintenance overhead of custom/enterprise libraries, and notes a migration trigger for adding tokens later. |
+| “We run three brands on one engine. Should we fork Material UI per brand?” | Advises against forking framework-shaped packages; recommends atomic/semantic tokens, headless primitives (Radix/React Aria) and per-brand themes. |
+| “How do we make our design system reliable for AI coding agents?” | Covers DTCG/structured tokens, `llms.txt` or concise Markdown docs, local/registry component source, MCP/CLI lookup and Figma Code Connect. |
 | “Parse a Swift date.” / “Export Linear issue IDs.” / “Explain Stripe webhook retries.” | None of these prompts should select a design skill on the brand or language alone. |

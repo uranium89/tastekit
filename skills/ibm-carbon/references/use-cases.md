@@ -39,3 +39,8 @@ The controlled failure, retry policy and job data are local teaching choices. A 
 
 - State the exact count and scope in the batch bar: **Retry 2 selected** (or **1 failed job remains selected**).
 - Semantic intent mapping: `surface.selected` for active batch bar, `status.error` for failed rows, `text.disabled` for suspended row actions during batch mode.
+
+## Adopt the system vs. borrow the pattern
+
+- **Adopt a Carbon-shaped architecture** when you have an enterprise portfolio (100+ engineers, multiple platforms or strict governance, versioning and accessibility contracts).
+- **Only borrow the batch/partial-retry pattern** for solo startups or mid-size SaaS teams using `shadcn/ui` or headless primitives with their own semantic tokens. Avoid adopting Carbon wholesale just to get a data table. Use `$design-system-selection` to weigh the organizational cost.

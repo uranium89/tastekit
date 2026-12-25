@@ -30,3 +30,8 @@ Open [Repository settings](../assets/repository.html). Toggle visibility, archiv
 - Semantic intent mapping: `surface.danger` / `border.danger` for the isolated danger zone, `text.muted` for read-only archive notices, `action.danger` disabled until exact string match.
 
 **Counterexample.** Requiring a typed confirmation to remove an empty draft note trains users to copy-paste blindly and weakens the friction where permanent loss actually exists. Use Undo or a single confirmation there instead.
+
+## Adopt the system vs. borrow the pattern
+
+- **Adopt Primer directly** when shipping developer tools or extensions intended to sit cleanly inside GitHub's visual ecosystem.
+- **Only borrow the risk-tier pattern** (Archive vs. typed-confirm Danger Zone with blast-radius copy) on top of your own token layer for general SaaS and ops products. Pair with `$design-system-selection` when choosing your base component stack.

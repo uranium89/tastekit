@@ -28,3 +28,16 @@ Use this quick reference to match a product situation to the right TasteKit skil
 | Validation timing, error summaries & multi-step reviews | [form-validation](../skills/form-validation/SKILL.md) |
 | Empty/loading/partial/error/unknown states & optimistic UI | [async-feedback](../skills/async-feedback/SKILL.md) |
 | Focus traps, roving tabindex, `aria-live` & touch targets | [accessibility-focus](../skills/accessibility-focus/SKILL.md) |
+| Team shape, system architecture, token ownership & AI-readiness | [design-system-selection](../skills/design-system-selection/SKILL.md) |
+
+## Choosing a design system foundation
+
+Pick the foundation based on team shape and product maturity, not popularity. Adapted from [designsystems.one/design-systems/which-one](https://www.designsystems.one/design-systems/which-one).
+
+| Team shape / scenario | Recommended foundation | What to avoid | TasteKit skills to pair |
+| --- | --- | --- | --- |
+| **Solo / Pre-PMF startup** (1–5 people, single surface) | `shadcn/ui` + Tailwind CSS (code-owned primitives) | Building from scratch or heavy libraries like MUI | [form-validation](../skills/form-validation/SKILL.md), [async-feedback](../skills/async-feedback/SKILL.md), [linear-design](../skills/linear-design/SKILL.md) |
+| **Mid-size SaaS** (10–100 engineers) | `shadcn` + custom token layer + Polaris-shaped patterns | Adopting massive enterprise systems (Polaris/Carbon) wholesale | [shopify-polaris](../skills/shopify-polaris/SKILL.md), [admin-dashboard](../skills/admin-dashboard/SKILL.md), [item-management](../skills/item-management/SKILL.md) |
+| **Enterprise portfolio** (100+ engineers, multi-platform) | Custom system on a Carbon-shaped architecture | Raw `shadcn` as a core foundation or rigid ecosystem lock-in | [ibm-carbon](../skills/ibm-carbon/SKILL.md), [github-primer](../skills/github-primer/SKILL.md), [accessibility-focus](../skills/accessibility-focus/SKILL.md) |
+| **Multi-brand platform** | Atomic/semantic tokens + headless primitives (Radix/React Aria) + per-brand themes | Forking heavy frameworks (MUI/Chakra/Carbon) per brand | [design-system-selection](../skills/design-system-selection/SKILL.md), [accessibility-focus](../skills/accessibility-focus/SKILL.md) |
+| **Marketing-only surface** | Lightweight brand kit without a component library | Forcing a product-system shape onto creative campaigns | [grid-layout](../skills/grid-layout/SKILL.md) |

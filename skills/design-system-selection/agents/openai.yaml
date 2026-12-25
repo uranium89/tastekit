@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design system selection"
+  short_description: "Pick design system architecture by team shape and AI readiness"
+  default_prompt: "Use $design-system-selection to recommend a design system foundation for our team size, product surfaces and theming needs."

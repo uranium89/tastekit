@@ -1,6 +1,6 @@
 # tastekit
 
-Open-source interaction design skills for **Codex, Claude Code and OpenCode**. Use a product study to decide how an interaction should work, a workflow guide to implement it, or both together.
+Open-source interaction design and system-selection skills for **Codex, Claude Code and OpenCode**. Use a product study to decide how an interaction should work, a workflow guide to implement or choose a foundation, or both together.
 
 ```sh
 npx skills add uranium89/tastekit
@@ -24,9 +24,9 @@ Choose skills and agents in the [skills CLI](https://github.com/vercel-labs/skil
 | [atlassian-design](skills/atlassian-design/SKILL.md) | [Inline edit or modal?](skills/atlassian-design/references/use-cases.md) | [Edit a ticket summary inline](skills/atlassian-design/assets/ticket.html). Press Escape to revert or simulate a stale conflict. |
 | [vercel-geist](skills/vercel-geist/SKILL.md) | [What works while a build is in flight?](skills/vercel-geist/references/use-cases.md) | [Start, cancel and roll back deployments](skills/vercel-geist/assets/deployments.html) without hiding live production. |
 
-Each study links to primary sources and distinguishes documented behavior from tastekit's adaptations. See the [UX decision matrix](docs/decision-matrix.md) to compare exit and recovery models side by side.
+Each study links to primary sources and distinguishes documented behavior from tastekit's adaptations. See the [UX decision matrix](docs/decision-matrix.md) to compare exit/recovery models and design system foundations by team shape.
 
-## Six workflow guides
+## Seven workflow guides
 
 | Skill | Use it to decide |
 | --- | --- |
@@ -36,12 +36,15 @@ Each study links to primary sources and distinguishes documented behavior from t
 | [form-validation](skills/form-validation/SKILL.md) | When should fields validate? Where does focus move after a failed submit? |
 | [async-feedback](skills/async-feedback/SKILL.md) | How do empty, loading, partial, error and unknown-outcome states behave? |
 | [accessibility-focus](skills/accessibility-focus/SKILL.md) | Where should focus return on close, delete or filter change? How should live regions announce? |
+| [design-system-selection](skills/design-system-selection/SKILL.md) | Which design system foundation fits your team shape, brand count and AI-readiness needs? |
 
 Try all three in the [alert rules dashboard](skills/admin-dashboard/assets/dashboard.html). Filter to Paused, switch to Grid, activate a rule and check the remaining count and keyboard focus.
 
-Example prompt for Codex
+Example prompts for Codex
 
 > Use $stripe-design and $item-management to design corrections to a published report. Keep the existing UI. Define what stays editable, how a correction is recorded and what readers see afterward.
+
+> Use $design-system-selection and $shopify-polaris to pick a UI foundation for a 20-engineer SaaS app. Explain what to adopt, what to borrow as a pattern and how to keep tokens AI-ready.
 
 ## Install in a project
 

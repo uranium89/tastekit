@@ -31,3 +31,8 @@ Open [Ticket inline edit](../assets/ticket.html). Click or press Enter on the ti
 - Semantic intent mapping: `surface.raised` for active edit field, `border.focus` for edit mode, `border.danger` for invalid or conflicted state.
 
 **Counterexample.** Splitting a dependent billing address or multi-field workflow rule into five separate inline edits creates half-saved invalid states. Group interdependent fields behind a single Save.
+
+## Adopt the system vs. borrow the pattern
+
+- **Adopt Atlassian Design packages** when building Jira/Confluence Marketplace apps that must match Atlassian's host UI.
+- **Only borrow the inline-edit and stale-conflict contract** for independent collaborative products; build the markup on code-owned or headless primitives with your own tokens (`$design-system-selection`).

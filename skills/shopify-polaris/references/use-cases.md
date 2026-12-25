@@ -40,3 +40,8 @@ The example uses an in-memory baseline, a simulated name conflict and an in-app 
 
 - Keep save-bar controls short and paired: **Save** / **Discard**; leave modal uses **Keep editing** / **Discard**.
 - Semantic intent mapping: `surface.subdued` for saved baseline context, `status.critical` for rejected save banner, `action.primary` for **Save**.
+
+## Adopt the system vs. borrow the pattern
+
+- **Adopt Polaris directly** when building inside Shopify's app ecosystem where matching merchant admin chrome is an explicit requirement.
+- **Only borrow Polaris-shaped patterns** (dirty-state save bar, leave guard, resource index) for mid-size SaaS teams (10–100 engineers) building their own product brand on local components and semantic tokens. Use `$design-system-selection` before pulling Polaris into a non-Shopify codebase.

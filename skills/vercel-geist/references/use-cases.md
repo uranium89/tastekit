@@ -30,3 +30,8 @@ Open [Deployments](../assets/deployments.html). Start a new build to watch it en
 - Semantic intent mapping: `status.live` for active production, `status.pending` for building/queued, `status.error` for failed builds, `text.muted` for canceled history.
 
 **Counterexample.** Hiding the current live version behind a full-screen spinner during a new build leaves operators blind during an outage and makes rollback unreachable.
+
+## Adopt the system vs. borrow the pattern
+
+- **Adopt Geist conventions closely** when building developer platforms or high-contrast observability dashboards that benefit from monochrome operational clarity.
+- **Only borrow the non-blocking pipeline state machine** (live stays visible, cancel in-flight only, instant rollback to ready IDs) when your product uses a distinct brand or marketing identity. See `$design-system-selection` for separating product foundations from brand kits.
