@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket inline edit · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .5rem 0 .9rem }
+  p { margin: .5rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  section { background: white; border: 1px solid #dadeda; border-radius: .75rem; padding: 1rem; margin: .8rem 0 }
+  .conflict { background: #fff9eb; border-color: #d69e2e }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem }
+  .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem }
+  button, input { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid #b5bdc7; border-radius: .45rem; padding: .4rem .8rem; max-width: 100% }
+  button { cursor: pointer; font-weight: 550; font-size: .9rem; overflow-wrap: anywhere }
+  button:hover { border-color: currentColor }
+  .read-btn { width: 100%; text-align: left; background: #f8f9f8; border-color: transparent; font-size: 1.15rem; font-weight: 600; padding: .55rem .7rem }
+  .read-btn:hover { border-color: #b5bdc7; background: white }
+  .primary { background: #193d36; color: white; border-color: #193d36 }
+  input { width: 100%; font-size: 1.05rem }
+  input[aria-invalid=true] { border-color: #a62819 }
+  .err { color: #a62819; font-size: .86rem; margin-top: .35rem }
+  .toggle { display: flex; align-items: center; gap: .55rem; font-size: .9rem; margin-top: .4rem }
+  .toggle input { width: auto; min-height: auto; accent-color: #193d36 }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [role=status] { color: #145b49; min-height: 1.35rem }
+  [hidden] { display: none !important }
+</style>
+<main>
+  <small>OPS-204 · Inline editing · Local simulation</small>
+  <h1>Ticket summary</h1>
+  <p class="note">Click the summary to edit inline. Press Enter to save or Escape to revert. Enable the conflict switch to test concurrent edits.</p>
+
+  <section>
+    <div id="read-view">
+      <button id="edit-trigger" class="read-btn" aria-label="Edit Summary"></button>
+      <small id="version-label"></small>
+    </div>
+
+    <form id="edit-form" hidden>
+      <label for="summary-input" class="note">Summary</label>
+      <input id="summary-input" type="text" aria-describedby="summary-err">
+      <p id="summary-err" class="err" hidden></p>
+      <div class="actions">
+        <button type="submit" class="primary" id="save-btn">Save</button>
+        <button type="button" id="cancel-btn">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="conflict" id="conflict-box" role="alert" hidden>
+    <strong>Version conflict</strong>
+    <p class="note" id="conflict-copy"></p>
+    <div class="actions">
+      <button id="keep-mine" class="primary">Keep my edit</button>
+      <button id="load-latest">Load latest</button>
+    </div>
+  </section>
+
+  <label class="toggle">
+    <input type="checkbox" id="sim-conflict">
+    Simulate concurrent update (another user changed the title on the server)
+  </label>
+
+  <p role="status" aria-live="polite" id="status"></p>
+</main>
+<script type="module">
+  const $ = s => document.querySelector(s);
+  const state = { saved: 'Investigate checkout webhook delay', version: 3, draft: '' };
+  const SERVER_REMOTE = 'Resolve checkout webhook timeout (v4)';
+
+  function showRead(msg = '') {
+    $('#read-view').hidden = false;
+    $('#edit-form').hidden = true;
+    $('#conflict-box').hidden = true;
+    $('#summary-err').hidden = true;
+    $('#summary-input').removeAttribute('aria-invalid');
+    $('#edit-trigger').textContent = state.saved;
+    $('#version-label').textContent = 'Version ' + state.version + ' · Click or press Enter to edit';
+    $('#status').textContent = msg;
+  }
+
+  function showEdit() {
+    state.draft = state.saved;
+    $('#read-view').hidden = true;
+    $('#edit-form').hidden = false;
+    $('#conflict-box').hidden = true;
+    $('#summary-err').hidden = true;
+    $('#summary-input').removeAttribute('aria-invalid');
+    $('#summary-input').value = state.draft;
+    $('#summary-input').focus();
+    $('#status').textContent = '';
+  }
+
+  $('#edit-trigger').onclick = showEdit;
+
+  $('#cancel-btn').onclick = () => {
+    showRead('Edit canceled. Saved summary unchanged.');
+    $('#edit-trigger').focus();
+  };
+
+  $('#summary-input').addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      showRead('Edit canceled. Saved summary unchanged.');
+      $('#edit-trigger').focus();
+    }
+  });
+
+  $('#edit-form').onsubmit = e => {
+    e.preventDefault();
+    const val = $('#summary-input').value.trim();
+    if (!val) {
+      $('#summary-input').setAttribute('aria-invalid', 'true');
+      $('#summary-err').textContent = 'Summary cannot be empty.';
+      $('#summary-err').hidden = false;
+      $('#summary-input').focus();
+      return;
+    }
+    $('#summary-input').removeAttribute('aria-invalid');
+    $('#summary-err').hidden = true;
+    if ($('#sim-conflict').checked && val !== state.saved) {
+      state.draft = val;
+      $('#conflict-copy').textContent = 'Latest on server: "' + SERVER_REMOTE + '". Your draft: "' + val + '". Choose which value to keep.';
+      $('#conflict-box').hidden = false;
+      $('#keep-mine').focus();
+      return;
+    }
+    state.saved = val;
+    state.version += 1;
+    showRead('Saved version ' + state.version + '.');
+    $('#edit-trigger').focus();
+  };
+
+  $('#keep-mine').onclick = () => {
+    $('#sim-conflict').checked = false;
+    state.saved = state.draft;
+    state.version = 5;
+    showRead('Overwrote with your edit (version ' + state.version + ').');
+    $('#edit-trigger').focus();
+  };
+
+  $('#load-latest').onclick = () => {
+    $('#sim-conflict').checked = false;
+    state.saved = SERVER_REMOTE;
+    state.version = 4;
+    showRead('Loaded latest server version.');
+    $('#edit-trigger').focus();
+  };
+
+  showRead();
+</script>
+</html>

@@ -25,3 +25,23 @@ Open [One-off invoices](../assets/invoices.html). The example models a subset of
 ## Refunds
 
 [Stripe's refund workflow](https://docs.stripe.com/refunds) distinguishes canceling before completion from refunding a successful payment. Show the remaining refundable amount and prior attempts. Link to a pending refund's status before offering another submission.
+
+## State and action matrix
+
+| State | Allowed actions | Locked actions | Recovery path |
+| --- | --- | --- | --- |
+| Draft | Edit items, Review, Finalize, Delete draft | Void invoice | Leave editor to keep draft |
+| Open | Void invoice, Record/collect payment | Delete draft, edit locked line items | Void keeps the same ID and history |
+| Paid | Inspect, Refund (if eligible host) | Delete draft, Void invoice | Issue separate refund record |
+| Void | Inspect history | Edit, Delete, Re-open | Create a new invoice referencing the old ID |
+
+## Focus and accessibility contract
+
+- Move focus to the review heading when transitioning from Edit to Review and back to the trigger button when closing a Void/Delete dialog.
+- Default focus inside confirmation dialogs to **Cancel**.
+- Announce state transitions (**Finalized**, **Voided**, **Draft deleted**) via `role="status"` (`aria-live="polite"`).
+
+## Microcopy and token intent
+
+- Pair every consequential action verb with the record type and ID: **Delete draft #42**, **Void invoice #41**, **Finalize invoice**.
+- Semantic intent mapping: `status.draft` for editable records, `status.open` for collectible balance, `status.void` / `text.muted` for retained canceled history, `action.danger` for Delete/Void.

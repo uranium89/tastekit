@@ -30,3 +30,22 @@ Open [Issue drafts](../assets/drafts.html). Type “Investigate slow checkout”
 On the web, use a [disclosure button](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) for inline detail. Follow the [dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) for a modal.
 
 **Limit.** Resuming a draft must never replay a submission.
+
+## State and action matrix
+
+| State | Allowed actions | Locked actions | Recovery path |
+| --- | --- | --- | --- |
+| Composing (navigated away) | Switch views, Resume composer | Added to live queue | Temporary input returns on next create |
+| Deliberately closed | Save draft, Keep writing, Discard | Silent queue creation | Saved draft appears in Drafts |
+| Queued / Triaging | Focus, Select, Edit inline, Archive/Delete | Single-letter keys while typing | Undo or recently deleted (where supported) |
+
+## Focus and accessibility contract
+
+- Keep highlighted focus, open detail and bulk-selected IDs separate.
+- After an item leaves the active view, focus the next surviving row, then the previous row, then **Clear filters**.
+- `Escape` closes only the topmost surface (menu before dialog before page exit) and restores focus to its trigger.
+
+## Microcopy and token intent
+
+- Name each close choice explicitly: **Save draft**, **Keep writing**, **Discard**.
+- Semantic intent mapping: `surface.overlay` for composer, `border.focus` for keyboard-active row, `surface.selected` for multi-select set, `text.muted` for saved draft counts.

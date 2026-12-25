@@ -5,41 +5,52 @@
 <title>tastekit · Interaction studies</title>
 <style>
   :root { color: #192c29; background: #fff; font: 1rem/1.55 system-ui, sans-serif }
-  body { max-width: 76rem; margin: auto; padding: 0 4vw 2rem }
+  * { box-sizing: border-box }
+  body { max-width: 78rem; margin: auto; padding: 0 4vw 2rem; overflow-wrap: anywhere }
   header, .row, footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem }
   header { border-bottom: 1px solid #dce3de; padding: 1.25rem 0 }
   header strong { font-size: 1.5rem; letter-spacing: -.045em }
   header strong::before { content: "✳"; color: #0b775f; margin-right: .5rem }
   header small, footer { color: #51635e }
-  h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; letter-spacing: -.04em; margin: .4rem 0 1.15rem; text-wrap: balance }
-  h2 { font-size: .95rem; margin: 1.2rem 0 .3rem }
+  h1 { font-size: clamp(1.9rem, 3.8vw, 2.85rem); line-height: 1.12; letter-spacing: -.04em; margin: .45rem 0 1rem; text-wrap: balance }
+  h2 { font-size: .95rem; margin: 1.15rem 0 .25rem }
   p { margin: .25rem 0; color: #475c56 }
   a { color: #14614f; text-underline-offset: .2em }
   a:focus-visible, button:focus-visible { outline: 3px solid #296ad8; outline-offset: 3px }
-  nav { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.7rem 0 2.3rem }
-  nav a, button { padding: .58rem .85rem; color: inherit; font: inherit; font-size: .9rem; font-weight: 550; border-radius: .5rem; background: white; border: 1px solid #ced9d4; cursor: pointer; text-decoration: none }
+  .filters { display: flex; gap: .45rem; flex-wrap: wrap; margin: 1.35rem 0 .65rem }
+  .filters button { padding: .35rem .72rem; font-size: .82rem; border-radius: 99px }
+  .filters button[aria-pressed=true] { color: #0d4a3c; background: #e3f3ed; border-color: #96cbb8 }
+  nav { display: flex; gap: .55rem; flex-wrap: wrap; margin: .4rem 0 1.9rem }
+  nav a, button { padding: .52rem .8rem; color: inherit; font: inherit; font-size: .88rem; font-weight: 550; border-radius: .5rem; background: white; border: 1px solid #ced9d4; cursor: pointer; text-decoration: none }
   nav a:hover, button:hover { background: #eff6f2 }
   nav a[aria-current] { color: white; background: #193d36; border-color: #193d36 }
   main { display: grid; grid-template-columns: 4fr 6fr; gap: 5%; align-items: start }
   article, section { min-width: 0 }
+  .meta-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap }
   .label { font-size: .76rem; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: #116451 }
-  .links { display: flex; gap: 1.1rem; margin-top: 1.75rem; flex-wrap: wrap; font-size: .9rem }
+  .badge { font-size: .74rem; font-weight: 600; padding: .12rem .5rem; border-radius: 99px; background: #eef4f1; color: #2d4c45 }
+  .links { display: flex; gap: 1.1rem; margin-top: 1.55rem; flex-wrap: wrap; font-size: .9rem }
   .row { padding: .7rem 1rem; border-bottom: 1px solid #dce3de; font-size: .9rem }
   .row button { padding: .35rem .8rem }
   section { border: 1px solid #dce3de; border-radius: 1rem; overflow: hidden }
-  iframe { width: 100%; height: 33rem; display: block; border: 0 }
+  iframe { width: 100%; height: 34rem; display: block; border: 0 }
   footer { margin-top: 2.2rem; font-size: .85rem }
+  .footer-links { display: flex; gap: 1rem; flex-wrap: wrap }
   @media(max-width: 52rem) {
     main { grid-template-columns: minmax(0,1fr); gap: 1.7rem }
-    nav { margin: 1rem 0 1.4rem }
+    nav { margin: .4rem 0 1.4rem }
     .links { margin-top: 1.2rem }
   }
 </style>
-<header><strong>tastekit</strong><small>Interaction studies</small></header>
+<header><strong>tastekit</strong><small>9 interaction studies · Inspired by DesignSystems.one</small></header>
+<div class="filters" role="group" aria-label="Filter studies by topic"></div>
 <nav aria-label="Choose a study"></nav>
 <main>
   <article aria-live="polite">
-    <div class="label" id="topic"></div>
+    <div class="meta-row">
+      <div class="label" id="topic"></div>
+      <span class="badge" id="reversibility"></span>
+    </div>
     <h1></h1>
     <p id="observed"></p>
     <h2>Try it</h2>
@@ -53,11 +64,19 @@
     <iframe title="Interactive example" sandbox="allow-scripts allow-forms"></iframe>
   </section>
 </main>
-<footer><span>Independent examples with fictional data. Switching studies resets the example.</span><a href="skills/admin-dashboard/assets/dashboard.html">Practice with a full dashboard →</a></footer>
+<footer>
+  <span>Independent examples with fictional data. Switching studies resets the example.</span>
+  <div class="footer-links">
+    <a href="docs/decision-matrix.md">UX decision matrix →</a>
+    <a href="skills/admin-dashboard/assets/dashboard.html">Practice with a full dashboard →</a>
+  </div>
+</footer>
 <script type="module">
+  const categories = ['All', 'Lifecycle & Risk', 'Editing & Drafts', 'Async & Batch'];
   const studies = [
     {
-      system: 'Stripe', id: 'stripe-design', file: 'invoices', topic: 'Invoice lifecycle',
+      system: 'Stripe', id: 'stripe-design', file: 'invoices', category: 'Lifecycle & Risk',
+      topic: 'Invoice lifecycle', reversibility: 'Permanent after finalize',
       title: 'When does Delete become Void?',
       observed: 'Stripe lets an operator delete an eligible standalone draft. An open invoice can instead be voided, leaving the document in the record.',
       steps: 'Open #41. Change three seats to four, go back and reopen it. Review the $48 total, finalize, then void the invoice. Look for #41 again.',
@@ -65,7 +84,8 @@
       source: 'https://docs.stripe.com/invoicing/overview'
     },
     {
-      system: 'Linear', id: 'linear-design', file: 'drafts', topic: 'Interrupted work',
+      system: 'Linear', id: 'linear-design', file: 'drafts', category: 'Editing & Drafts',
+      topic: 'Interrupted work', reversibility: 'Resumable draft',
       title: 'Did I leave, or did I close it?',
       observed: 'Linear distinguishes a temporary issue draft kept when switching views from a draft deliberately saved on close.',
       steps: 'Start a new issue and type a title. Visit My issues, reopen New issue, then press Escape. Save the draft and find it in Drafts.',
@@ -73,7 +93,8 @@
       source: 'https://linear.app/docs/creating-issues'
     },
     {
-      system: 'Apple HIG', id: 'apple-hig', file: 'event', topic: 'Task boundaries',
+      system: 'Apple HIG', id: 'apple-hig', file: 'event', category: 'Editing & Drafts',
+      topic: 'Task boundaries', reversibility: 'Scoped Cancel',
       title: 'What exactly does Cancel undo?',
       observed: 'Apple’s sheet guidance pairs confirmation and cancellation for a bounded task. A display preference can take effect independently of that task.',
       steps: 'Toggle weekends. Edit the event location and cancel. Keep editing once, then discard. Check the location and the weekend setting.',
@@ -81,7 +102,8 @@
       source: 'https://developer.apple.com/design/human-interface-guidelines/sheets'
     },
     {
-      system: 'Shopify Polaris', id: 'shopify-polaris', file: 'product', topic: 'Merchant navigation',
+      system: 'Shopify Polaris', id: 'shopify-polaris', file: 'product', category: 'Editing & Drafts',
+      topic: 'Merchant navigation', reversibility: 'Unsaved guard',
       title: 'Can I leave this product safely?',
       observed: 'Shopify’s save bar gives pending changes one place to be saved or discarded. Apps can ask for a decision before navigation.',
       steps: 'Edit the product. Use “Linen tote” to trigger the sample rejection. Go back to Products, keep editing, correct the title and save.',
@@ -89,35 +111,114 @@
       source: 'https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/save-bar-api'
     },
     {
-      system: 'IBM Carbon', id: 'ibm-carbon', file: 'jobs', topic: 'Batch operations',
+      system: 'IBM Carbon', id: 'ibm-carbon', file: 'jobs', category: 'Async & Batch',
+      topic: 'Batch operations', reversibility: 'Partial retry',
       title: 'Which jobs will Retry affect?',
       observed: 'Carbon changes the available commands when a table enters batch mode. The selection count and disabled row actions clarify the target.',
       steps: 'Select one job, then all. Retry selected. One simulated job fails. Check which jobs are still selected before retrying.',
       lesson: 'Distinguish choosing a set from acting on it. In this example, retaining failed IDs prevents accepted work from being submitted again.',
       source: 'https://carbondesignsystem.com/components/data-table/usage/'
+    },
+    {
+      system: 'GitHub Primer', id: 'github-primer', file: 'repository', category: 'Lifecycle & Risk',
+      topic: 'Danger zone', reversibility: 'Risk-tiered confirm',
+      title: 'How hard should Delete be?',
+      observed: 'Primer separates routine settings from high-impact actions. Archive remains reversible, while deleting a repository requires typing its exact name.',
+      steps: 'Toggle visibility, archive and unarchive the repo, then open Delete repository. Try a partial name before typing acme/docs-site.',
+      lesson: 'Match friction to blast radius. Keep recoverable actions lightweight and reserve typed confirmation for irreversible loss.',
+      source: 'https://primer.style/'
+    },
+    {
+      system: 'Material 3', id: 'material-design', file: 'inbox', category: 'Lifecycle & Risk',
+      topic: 'Feedback timing', reversibility: 'Undo vs. Dialog',
+      title: 'Ask first, or offer Undo?',
+      observed: 'Material 3 uses snackbars for lightweight reversible feedback and blocking dialogs for decisions that cannot be cheaply undone.',
+      steps: 'Archive a message and restore it with Undo. Hover or focus the snackbar to pause the timer. Then try Delete forever to see the dialog.',
+      lesson: 'Reserve confirmation dialogs for permanent loss so people do not click through warnings on habit.',
+      source: 'https://m3.material.io/components/snackbar/overview'
+    },
+    {
+      system: 'Atlassian', id: 'atlassian-design', file: 'ticket', category: 'Editing & Drafts',
+      topic: 'Inline editing', reversibility: 'Revert / Conflict choice',
+      title: 'Inline edit or modal?',
+      observed: 'Atlassian separates a calm read view from an explicit edit view for single fields, with clear Save and Cancel controls.',
+      steps: 'Click the ticket summary and press Escape to revert. Then enable the concurrent update toggle, edit the title, and save to resolve the conflict.',
+      lesson: 'Use inline edit for independent fields and preserve both local and remote drafts when a version conflict occurs.',
+      source: 'https://atlassian.design/components/inline-edit/usage/'
+    },
+    {
+      system: 'Vercel Geist', id: 'vercel-geist', file: 'deployments', category: 'Async & Batch',
+      topic: 'Async pipelines', reversibility: 'Cancel / Instant rollback',
+      title: 'What works while building?',
+      observed: 'Geist keeps live production visible while new builds progress. Operators can cancel in-flight work or roll back without rebuilding.',
+      steps: 'Start a new build, then cancel it while Building. Confirm production stays on dpl_102. Then roll back to dpl_101.',
+      lesson: 'Never hide the currently live state behind a spinner. Keep ready history accessible for immediate recovery.',
+      source: 'https://vercel.com/docs/instant-rollback'
     }
   ];
+
   const $ = selector => document.querySelector(selector);
-  for (const study of studies) {
-    const link = document.createElement('a');
-    link.href = '#' + study.id;
-    link.textContent = study.system;
-    $('nav').append(link);
+  let activeCategory = 'All';
+
+  function renderFilters() {
+    const bar = $('.filters');
+    bar.replaceChildren();
+    for (const cat of categories) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = cat;
+      btn.setAttribute('aria-pressed', String(cat === activeCategory));
+      btn.onclick = () => {
+        activeCategory = cat;
+        renderFilters();
+        renderNav();
+        const visible = visibleStudies();
+        if (!visible.some(s => '#' + s.id === location.hash)) {
+          location.hash = '#' + visible[0].id;
+        }
+      };
+      bar.append(btn);
+    }
   }
-  function show() {
+
+  function visibleStudies() {
+    return activeCategory === 'All' ? studies : studies.filter(s => s.category === activeCategory);
+  }
+
+  function renderNav() {
+    const nav = $('nav');
+    nav.replaceChildren();
+    for (const study of visibleStudies()) {
+      const link = document.createElement('a');
+      link.href = '#' + study.id;
+      link.textContent = study.system;
+      nav.append(link);
+    }
+    syncCurrent();
+  }
+
+  function syncCurrent() {
     const study = studies.find(s => '#' + s.id === location.hash) ?? studies[0];
     for (const link of $('nav').children) {
       if (link.hash === '#' + study.id) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
+  }
+
+  function show() {
+    const study = studies.find(s => '#' + s.id === location.hash) ?? studies[0];
+    syncCurrent();
     document.title = study.system + ' · tastekit';
     $('h1').textContent = study.title;
-    for (const key of ['topic', 'observed', 'steps', 'lesson']) $('#' + key).textContent = study[key];
+    for (const key of ['topic', 'reversibility', 'observed', 'steps', 'lesson']) $('#' + key).textContent = study[key];
     $('#source').href = study.source;
     $('#guide').href = 'skills/' + study.id + '/references/use-cases.md';
     $('iframe').title = study.system + ' · ' + study.topic;
     $('iframe').src = 'skills/' + study.id + '/assets/' + study.file + '.html';
   }
+
+  renderFilters();
+  renderNav();
   window.onhashchange = show;
   $('#reset').onclick = show;
   show();

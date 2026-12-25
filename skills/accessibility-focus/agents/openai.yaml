@@ -1,0 +1,4 @@
+interface:
+  display_name: "Accessibility and focus"
+  short_description: "Manage keyboard focus, shortcuts, live regions and targets"
+  default_prompt: "Use $accessibility-focus to audit focus return, keyboard shortcuts, aria-live announcements and touch targets."

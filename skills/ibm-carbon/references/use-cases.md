@@ -20,3 +20,22 @@ The [Carbon data table guidelines](https://carbondesignsystem.com/components/dat
 In [Failed imports](../assets/jobs.html), select one row and inspect the mixed checkbox and disabled row commands. Select all and retry. Two jobs queue. Catalog remains selected because the first attempt failed. Retry only Catalog. No eligible jobs should remain.
 
 The controlled failure, retry policy and job data are local teaching choices. A provider with uncertain outcomes needs a status check before retry. For a collection used only for browsing, omit selection mode until a real multi-record task exists.
+
+## State and action matrix
+
+| Mode | Allowed actions | Locked actions | Recovery path |
+| --- | --- | --- | --- |
+| Browse | Expand row details, Single-row Retry | Batch command bar hidden | Selecting any row enters Batch mode |
+| Batch (1+ selected) | Batch Retry, Select all/none, Cancel | Individual row actions disabled | Cancel clears selection without changing data |
+| Partial completion | Retry remaining failed IDs | Resubmitting already-queued IDs | Only confirmed failures remain selected |
+
+## Focus and accessibility contract
+
+- Expose mixed selection with the native `indeterminate` property on the header checkbox.
+- Announce batch selection counts and partial-failure summaries via `role="status"` (`aria-live="polite"`).
+- When Cancel exits batch mode, keep keyboard focus on a sensible control (e.g., the first row checkbox or toolbar trigger).
+
+## Microcopy and token intent
+
+- State the exact count and scope in the batch bar: **Retry 2 selected** (or **1 failed job remains selected**).
+- Semantic intent mapping: `surface.selected` for active batch bar, `status.error` for failed rows, `text.disabled` for suspended row actions during batch mode.

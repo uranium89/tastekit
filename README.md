@@ -8,7 +8,7 @@ npx skills add uranium89/tastekit
 
 Choose skills and agents in the [skills CLI](https://github.com/vercel-labs/skills). To try the examples offline, open [index.html](index.html) in a local checkout. The browser examples use fictional data and reset on reload.
 
-## Five interaction studies
+## Nine interaction studies
 
 [![Editing, finalizing, and voiding an invoice](docs/previews/interactions.png)](index.html)
 
@@ -19,16 +19,23 @@ Choose skills and agents in the [skills CLI](https://github.com/vercel-labs/skil
 | [apple-hig](skills/apple-hig/SKILL.md) | [Which changes does Cancel undo?](skills/apple-hig/references/use-cases.md) | [Change a preference and cancel an event edit](skills/apple-hig/assets/event.html). Inspect [native settings in SwiftUI](skills/apple-hig/assets/AlertSettings.swift). |
 | [shopify-polaris](skills/shopify-polaris/SKILL.md) | [Can the merchant leave safely?](skills/shopify-polaris/references/use-cases.md) | [Edit a product](skills/shopify-polaris/assets/product.html), trigger a rejected save and try leaving. |
 | [ibm-carbon](skills/ibm-carbon/SKILL.md) | [Which records does Retry affect?](skills/ibm-carbon/references/use-cases.md) | [Select failed imports](skills/ibm-carbon/assets/jobs.html). Retry twice and compare the selected jobs. |
+| [github-primer](skills/github-primer/SKILL.md) | [How hard should an irreversible action be?](skills/github-primer/references/use-cases.md) | [Archive or delete a repo](skills/github-primer/assets/repository.html). Compare recoverable Archive with typed-confirm Delete. |
+| [material-design](skills/material-design/SKILL.md) | [Ask before acting, or offer Undo?](skills/material-design/references/use-cases.md) | [Archive vs. delete a message](skills/material-design/assets/inbox.html). Test the Undo snackbar pause and confirmation dialog. |
+| [atlassian-design](skills/atlassian-design/SKILL.md) | [Inline edit or modal?](skills/atlassian-design/references/use-cases.md) | [Edit a ticket summary inline](skills/atlassian-design/assets/ticket.html). Press Escape to revert or simulate a stale conflict. |
+| [vercel-geist](skills/vercel-geist/SKILL.md) | [What works while a build is in flight?](skills/vercel-geist/references/use-cases.md) | [Start, cancel and roll back deployments](skills/vercel-geist/assets/deployments.html) without hiding live production. |
 
-Each study links to primary sources and distinguishes documented behavior from tastekit's adaptations. [DesignSystems.one](https://www.designsystems.one/design-systems) and its [Stripe breakdown](https://www.designsystems.one/design-systems/stripe-design) helped shape the topics.
+Each study links to primary sources and distinguishes documented behavior from tastekit's adaptations. [DesignSystems.one](https://www.designsystems.one/design-systems) and its breakdowns (including [Stripe](https://www.designsystems.one/design-systems/stripe-design), [Primer](https://www.designsystems.one/design-systems/primer), [Material 3](https://www.designsystems.one/design-systems/material-design), [Atlassian](https://www.designsystems.one/design-systems/atlassian-design) and [Geist](https://www.designsystems.one/design-systems/vercel-geist)) helped shape the topics. See the [UX decision matrix](docs/decision-matrix.md) to compare exit and recovery models side by side.
 
-## Three workflow guides
+## Six workflow guides
 
 | Skill | Use it to decide |
 | --- | --- |
 | [admin-dashboard](skills/admin-dashboard/SKILL.md) | How do counts lead to filtered records? Which rows will a bulk action affect? |
 | [item-management](skills/item-management/SKILL.md) | What gets saved, discarded or restored when creating, viewing, editing or deleting a record? |
 | [grid-layout](skills/grid-layout/SKILL.md) | How many cards fit? What happens to order, selection and focus when switching views? |
+| [form-validation](skills/form-validation/SKILL.md) | When should fields validate? Where does focus move after a failed submit? |
+| [async-feedback](skills/async-feedback/SKILL.md) | How do empty, loading, partial, error and unknown-outcome states behave? |
+| [accessibility-focus](skills/accessibility-focus/SKILL.md) | Where should focus return on close, delete or filter change? How should live regions announce? |
 
 Try all three in the [alert rules dashboard](skills/admin-dashboard/assets/dashboard.html). Filter to Paused, switch to Grid, activate a rule and check the remaining count and keyboard focus.
 

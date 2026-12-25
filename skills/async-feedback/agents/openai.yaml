@@ -1,0 +1,4 @@
+interface:
+  display_name: "Async feedback"
+  short_description: "Design loading, empty, error, optimistic and Undo states"
+  default_prompt: "Use $async-feedback to map loading, empty, partial, error and unknown-outcome states for a view."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Form validation"
+  short_description: "Design validation timing, error summaries and recovery"
+  default_prompt: "Use $form-validation to define when fields validate and where focus moves after a failed submit."

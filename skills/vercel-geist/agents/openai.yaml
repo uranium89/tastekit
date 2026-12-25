@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vercel Geist"
+  short_description: "Design async deployment states and safe rollback"
+  default_prompt: "Use $vercel-geist to define actions available while a deployment builds, fails or rolls back."

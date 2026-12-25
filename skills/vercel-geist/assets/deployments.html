@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deployments · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .5rem 0 .8rem }
+  p { margin: .45rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  section { background: white; border: 1px solid #dadeda; border-radius: .75rem; padding: .95rem 1rem; margin: .65rem 0 }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem }
+  .meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap }
+  .badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: .15rem .55rem; border-radius: 99px; background: #eef1ef; color: #36414d }
+  .badge.live { background: #dff5eb; color: #0f5c41 }
+  .badge.building { background: #e6f0ff; color: #194b9a }
+  .badge.error { background: #fdeaea; color: #9c2419 }
+  button { font: inherit; color: inherit; background: white; min-height: 2.65rem; border: 1px solid #b5bdc7; border-radius: .45rem; padding: .4rem .8rem; cursor: pointer; font-weight: 550; font-size: .88rem; overflow-wrap: anywhere }
+  button:hover:not(:disabled) { border-color: currentColor }
+  button:disabled { opacity: .5; cursor: default }
+  .primary { background: #193d36; color: white; border-color: #193d36 }
+  .danger { color: #a62819; border-color: #d48b81 }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [role=status] { color: #145b49; min-height: 1.4rem }
+  code { font-size: .88em; background: #f2f4f3; padding: .08rem .35rem; border-radius: .3rem }
+</style>
+<main>
+  <small>Deployments · Local simulation · Production stays untouched while building</small>
+  <div class="row">
+    <h1>web-app</h1>
+    <button id="start-build" class="primary">Start build</button>
+  </div>
+  <p class="note">Start a build to inspect in-flight actions, cancel it before completion, or roll back production to an earlier Ready deployment.</p>
+  <div id="live-summary" class="note"></div>
+  <div id="list"></div>
+  <p role="status" aria-live="polite" id="status"></p>
+</main>
+<script type="module">
+  const $ = s => document.querySelector(s);
+  let nextNum = 103;
+  let buildTimer = null;
+  const deployments = [
+    { id: 'dpl_102', commit: 'Update pricing copy', state: 'Ready', live: true },
+    { id: 'dpl_101', commit: 'Improve checkout contrast', state: 'Ready', live: false },
+    { id: 'dpl_100', commit: 'Migrate search index', state: 'Error', live: false, note: 'Build exited with code 1' }
+  ];
+
+  function currentLive() {
+    return deployments.find(d => d.live);
+  }
+
+  function render(msg = '') {
+    const live = currentLive();
+    $('#live-summary').textContent = 'Live production: ' + (live ? live.id + ' (' + live.commit + ')' : 'None');
+    const list = $('#list');
+    list.replaceChildren();
+    for (const d of deployments) {
+      const card = document.createElement('section');
+      card.className = 'row';
+      const info = document.createElement('div');
+      const top = document.createElement('div');
+      top.className = 'meta';
+      const code = document.createElement('code');
+      code.textContent = d.id;
+      const badge = document.createElement('span');
+      badge.className = 'badge' + (d.live ? ' live' : d.state === 'Building' ? ' building' : d.state === 'Error' ? ' error' : '');
+      badge.textContent = d.live ? 'Live' : d.state;
+      top.append(code, badge);
+
+      const desc = document.createElement('div');
+      desc.className = 'note';
+      desc.textContent = d.commit + (d.note ? ' · ' + d.note : '');
+      info.append(top, desc);
+
+      const actions = document.createElement('div');
+      if (d.state === 'Building') {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'danger';
+        cancelBtn.textContent = 'Cancel build';
+        cancelBtn.setAttribute('aria-label', 'Cancel build ' + d.id);
+        cancelBtn.onclick = () => {
+          clearTimeout(buildTimer);
+          buildTimer = null;
+          d.state = 'Canceled';
+          d.note = 'Canceled before promotion';
+          render('Canceled ' + d.id + '. Live production remains ' + currentLive().id + '.');
+        };
+        actions.append(cancelBtn);
+      } else if (d.state === 'Ready' && !d.live) {
+        const rb = document.createElement('button');
+        rb.textContent = 'Rollback to this';
+        rb.setAttribute('aria-label', 'Rollback to ' + d.id);
+        rb.onclick = () => {
+          const prev = currentLive();
+          if (prev) prev.live = false;
+          d.live = true;
+          render('Rolled back live production from ' + prev.id + ' to ' + d.id + '.');
+        };
+        actions.append(rb);
+      }
+      card.append(info, actions);
+      list.append(card);
+    }
+    $('#status').textContent = msg;
+  }
+
+  $('#start-build').onclick = () => {
+    const id = 'dpl_' + nextNum++;
+    const item = { id, commit: 'Candidate release #' + (nextNum - 103), state: 'Building', live: false };
+    deployments.unshift(item);
+    render('Started ' + id + '. Live production remains ' + currentLive().id + '.');
+    if (buildTimer) clearTimeout(buildTimer);
+    buildTimer = setTimeout(() => {
+      if (item.state === 'Building') {
+        item.state = 'Ready';
+        item.note = 'Preview ready';
+        render(id + ' finished building and is Ready.');
+      }
+    }, 8000);
+  };
+
+  render();
+</script>
+</html>

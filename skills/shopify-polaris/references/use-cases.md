@@ -20,3 +20,23 @@ Shopify's [Save Bar API](https://shopify.dev/docs/api/app-home/latest/apis/user-
 Open [the local editor](../assets/product.html). Change the title to “Linen tote”, change visibility and try Save. The deliberate sample rejection leaves both fields intact. Choose Products and keep editing. Discard and verify both fields reset. Now save a different name and leave without another prompt.
 
 The example uses an in-memory baseline, a simulated name conflict and an in-app navigation button. Those are teaching choices. A host app may support duplicate titles. For independent instant preferences, a page-wide save decision can introduce unnecessary work.
+
+## State and action matrix
+
+| State | Allowed actions | Locked actions | Recovery path |
+| --- | --- | --- | --- |
+| Clean (draft == baseline) | Edit fields, Navigate freely | Save bar hidden | No leave prompt needed |
+| Dirty (draft != baseline) | Save, Discard, Leave (prompts) | Silent navigation losing edits | Keep editing or Discard to baseline |
+| Save rejected | Edit fields, Save again, Discard, Leave (prompts) | Clearing rejected input | Draft stays editable with alert message |
+| Saved | Navigate freely | Save bar hidden | Baseline advances to confirmed version |
+
+## Focus and accessibility contract
+
+- Keep the save bar reachable by keyboard and screen readers without trapping focus away from the form.
+- Announce save rejection via `role="alert"` and move focus to the error summary or rejected field.
+- Return focus to the **Back** / navigation trigger if the merchant chooses **Keep editing**.
+
+## Microcopy and token intent
+
+- Keep save-bar controls short and paired: **Save** / **Discard**; leave modal uses **Keep editing** / **Discard**.
+- Semantic intent mapping: `surface.subdued` for saved baseline context, `status.critical` for rejected save banner, `action.primary` for **Save**.

@@ -113,11 +113,13 @@ for (const width of [320, 1280]) {
     assert.equal(await button('API latency').count(), 0);
   });
 
-  test('interaction library guides five independent tasks at ' + width, async t => {
+  test('interaction library guides nine independent tasks at ' + width, async t => {
     const page = await example(t, width, 'index.html');
     const study = page.frameLocator('iframe');
     const button = buttons(study);
     async function visit(system, heading) {
+      await button('All').count();
+      await page.getByRole('button', { name: 'All', exact: true }).click();
       await page.getByRole('link', { name: system, exact: true }).click();
       await study.getByRole('heading', { name: heading, exact: true }).waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -214,5 +216,52 @@ for (const width of [320, 1280]) {
     await buttons(page)('Restart').click();
     await button('Retry Orders').click();
     assert.equal(await study.getByText('Queued', { exact: true }).count(), 1);
+
+    await page.getByRole('button', { name: 'Lifecycle & Risk', exact: true }).click();
+    assert.equal(await page.locator('nav a').count(), 3);
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    assert.equal(await page.locator('nav a').count(), 9);
+
+    await visit('GitHub Primer', 'acme/docs-site');
+    await button('Archive repository').click();
+    assert.ok(await button('Make private').isDisabled());
+    await button('Unarchive repository').click();
+    assert.ok(await button('Make private').isEnabled());
+    await button('Delete repository').click();
+    await study.getByLabel('Repository name').fill('acme/docs-site ');
+    assert.ok(await button('Delete this repository').isDisabled());
+    await study.getByLabel('Repository name').fill('acme/docs-site');
+    assert.ok(await button('Delete this repository').isEnabled());
+    await button('Delete this repository').click();
+    await study.getByRole('heading', { name: 'acme/docs-site has been deleted' }).waitFor();
+
+    await visit('Material 3', 'Messages');
+    await study.getByRole('button', { name: 'Archive Q3 launch notes' }).click();
+    assert.match(await study.locator('#snackbar').textContent(), /Archived "Q3 launch notes"/);
+    await button('Undo').click();
+    assert.equal(await study.locator('#list section').count(), 3);
+    await study.getByRole('button', { name: 'Delete forever Vendor invoice copy' }).click();
+    await study.getByRole('dialog').getByRole('button', { name: 'Delete forever' }).click();
+    assert.equal(await study.locator('#list section').count(), 2);
+
+    await visit('Atlassian', 'Ticket summary');
+    await study.getByRole('button', { name: 'Edit Summary' }).click();
+    await study.getByRole('textbox', { name: 'Summary' }).fill('Temporary change');
+    await study.getByRole('textbox', { name: 'Summary' }).press('Escape');
+    assert.match(await study.getByRole('button', { name: 'Edit Summary' }).textContent(), /webhook delay/);
+    await study.getByLabel(/Simulate concurrent update/).check();
+    await study.getByRole('button', { name: 'Edit Summary' }).click();
+    await study.getByRole('textbox', { name: 'Summary' }).fill('My updated title');
+    await button('Save').click();
+    assert.ok(await study.locator('#conflict-box').isVisible());
+    await button('Load latest').click();
+    assert.match(await study.getByRole('button', { name: 'Edit Summary' }).textContent(), /timeout \(v4\)/);
+
+    await visit('Vercel Geist', 'web-app');
+    await button('Start build').click();
+    await study.getByRole('button', { name: /Cancel build dpl_103/ }).click();
+    assert.match(await study.locator('#live-summary').textContent(), /dpl_102/);
+    await study.getByRole('button', { name: 'Rollback to dpl_101' }).click();
+    assert.match(await study.locator('#live-summary').textContent(), /dpl_101/);
   });
 }

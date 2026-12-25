@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repository settings · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .7rem 0 1rem }
+  h2 { font-size: 1.05rem; margin: 0 0 .5rem }
+  p { margin: .55rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  section, dialog { background: white; border: 1px solid #dadeda; border-radius: .75rem; padding: 1rem; margin: .85rem 0 }
+  section.danger-zone { border-color: #d98276; background: #fffbfa }
+  dialog { margin: auto; width: min(92%,28rem); color: inherit }
+  dialog::backdrop { background: #1b273565 }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem }
+  .tier { border-top: 1px solid #eceeea; padding: .85rem 0 }
+  .tier:first-of-type { border-top: 0; padding-top: .25rem }
+  .tier:last-of-type { padding-bottom: .1rem }
+  .badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: .15rem .5rem; border-radius: 99px; background: #eef1ef; color: #36414d }
+  .badge.archived { background: #fff4d6; color: #6e4f00 }
+  button, input { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid #b5bdc7; border-radius: .45rem; max-width: 100%; padding: .45rem .8rem }
+  input { display: block; width: 100%; margin: .45rem 0 .85rem }
+  button { cursor: pointer; font-weight: 550; font-size: .9rem; overflow-wrap: anywhere }
+  button:hover:not(:disabled) { border-color: currentColor }
+  button:disabled { opacity: .48; cursor: not-allowed }
+  .danger { color: #a62819; border-color: #d48b81 }
+  .danger-solid { background: #a62819; color: white; border-color: #a62819 }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [role=status] { color: #145b49; min-height: 1.4rem }
+  [hidden] { display: none !important }
+  code { background: #eff1f3; padding: .1rem .35rem; border-radius: .3rem; font-size: .9em }
+</style>
+<main>
+  <small>Repository settings · Local simulation · No real data modified</small>
+  <div class="row">
+    <h1 tabindex="-1" id="heading">acme/docs-site</h1>
+    <span id="state-badge" class="badge">Public · Active</span>
+  </div>
+  <p class="note">Compare three risk tiers: visibility changes immediately, archiving stays recoverable, and deleting requires an exact match.</p>
+
+  <section id="settings-panel">
+    <h2>Danger zone</h2>
+    <div class="tier row">
+      <div>
+        <strong>Change visibility</strong>
+        <p class="note" id="vis-desc">Currently public. Anyone can view this repository.</p>
+      </div>
+      <button id="toggle-vis">Make private</button>
+    </div>
+    <div class="tier row">
+      <div>
+        <strong id="archive-title">Archive this repository</strong>
+        <p class="note" id="archive-desc">Make it read-only. History, 14 branches and 38 issues stay accessible and can be unarchived later.</p>
+      </div>
+      <button id="toggle-archive">Archive repository</button>
+    </div>
+  </section>
+
+  <section id="delete-panel" class="danger-zone">
+    <div class="row">
+      <div>
+        <strong>Delete this repository</strong>
+        <p class="note">Permanent removal. Deletes 14 branches, 38 open issues and 4 packages. Cannot be undone.</p>
+      </div>
+      <button id="open-delete" class="danger">Delete repository</button>
+    </div>
+  </section>
+
+  <section id="deleted-panel" hidden>
+    <h2 tabindex="-1" id="deleted-title">acme/docs-site has been deleted</h2>
+    <p class="note">All 14 branches, 38 issues and 4 packages were removed in this local simulation.</p>
+    <button id="reset-demo">Restore sample repository</button>
+  </section>
+
+  <p role="status" aria-live="polite" id="status"></p>
+
+  <dialog aria-labelledby="dlg-title" id="delete-dialog">
+    <h2 id="dlg-title">Delete acme/docs-site?</h2>
+    <p class="note" id="dlg-desc">This permanently removes 14 branches, 38 issues and 4 packages. Type <code>acme/docs-site</code> to confirm.</p>
+    <label for="confirm-input">Repository name</label>
+    <input id="confirm-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="dlg-desc" placeholder="acme/docs-site">
+    <div class="row">
+      <button id="dlg-cancel">Cancel</button>
+      <button id="dlg-confirm" class="danger-solid" disabled>Delete this repository</button>
+    </div>
+  </dialog>
+</main>
+<script type="module">
+  const $ = s => document.querySelector(s);
+  const REPO = 'acme/docs-site';
+  const state = { visibility: 'Public', archived: false, deleted: false };
+
+  function render(message = '') {
+    $('#settings-panel').hidden = state.deleted;
+    $('#delete-panel').hidden = state.deleted;
+    $('#deleted-panel').hidden = !state.deleted;
+    $('#state-badge').hidden = state.deleted;
+    if (state.deleted) {
+      $('#deleted-title').focus();
+      $('#status').textContent = message;
+      return;
+    }
+    const statusLabel = state.visibility + ' · ' + (state.archived ? 'Archived' : 'Active');
+    $('#state-badge').textContent = statusLabel;
+    $('#state-badge').classList.toggle('archived', state.archived);
+    $('#vis-desc').textContent = state.archived
+      ? 'Visibility is locked while archived. Unarchive first to change it.'
+      : state.visibility === 'Public'
+        ? 'Currently public. Anyone can view this repository.'
+        : 'Currently private. Only collaborators can view this repository.';
+    $('#toggle-vis').textContent = state.visibility === 'Public' ? 'Make private' : 'Make public';
+    $('#toggle-vis').disabled = state.archived;
+    $('#archive-title').textContent = state.archived ? 'Unarchive this repository' : 'Archive this repository';
+    $('#archive-desc').textContent = state.archived
+      ? 'Read-only. Unarchiving restores write access and settings.'
+      : 'Make it read-only. History, 14 branches and 38 issues stay accessible and can be unarchived later.';
+    $('#toggle-archive').textContent = state.archived ? 'Unarchive repository' : 'Archive repository';
+    $('#status').textContent = message;
+  }
+
+  $('#toggle-vis').onclick = () => {
+    state.visibility = state.visibility === 'Public' ? 'Private' : 'Public';
+    render('Visibility changed to ' + state.visibility + '.');
+  };
+
+  $('#toggle-archive').onclick = () => {
+    state.archived = !state.archived;
+    render(state.archived ? 'Repository archived. Settings are now read-only.' : 'Repository unarchived. Write access restored.');
+  };
+
+  const dialog = $('#delete-dialog');
+  const input = $('#confirm-input');
+  const confirmBtn = $('#dlg-confirm');
+
+  $('#open-delete').onclick = () => {
+    input.value = '';
+    confirmBtn.disabled = true;
+    dialog.showModal();
+    input.focus();
+  };
+
+  input.oninput = () => {
+    confirmBtn.disabled = input.value !== REPO;
+  };
+
+  $('#dlg-cancel').onclick = () => {
+    dialog.close();
+    $('#open-delete').focus();
+  };
+
+  dialog.addEventListener('close', () => {
+    input.value = '';
+    confirmBtn.disabled = true;
+  });
+
+  dialog.addEventListener('cancel', () => {
+    requestAnimationFrame(() => $('#open-delete').focus());
+  });
+
+  confirmBtn.onclick = () => {
+    if (input.value !== REPO) return;
+    dialog.close();
+    state.deleted = true;
+    render('Deleted ' + REPO + ' in this local simulation.');
+  };
+
+  $('#reset-demo').onclick = () => {
+    state.visibility = 'Public';
+    state.archived = false;
+    state.deleted = false;
+    render('Sample repository restored.');
+    $('#heading').focus();
+  };
+
+  render();
+</script>
+</html>

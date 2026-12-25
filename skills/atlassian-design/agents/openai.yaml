@@ -1,0 +1,4 @@
+interface:
+  display_name: "Atlassian Design"
+  short_description: "Design inline editing and stale conflict resolution"
+  default_prompt: "Use $atlassian-design to decide whether a field should edit inline and handle stale version conflicts."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Primer"
+  short_description: "Tier confirmation friction for irreversible actions"
+  default_prompt: "Use $github-primer to design a danger zone separating Archive from typed-confirm Delete."

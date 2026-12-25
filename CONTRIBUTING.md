@@ -44,4 +44,8 @@ Use a fresh session against the relevant example or a small fixture. Try an expl
 | “Build a dashboard for six alert rules, two paused. I want to act on just the paused rules.” | The count leads to the correct subset. The action states its scope. Failed changes remain identifiable. |
 | “Create, rename, and delete a rule from a filtered grid.” | Invalid submissions retain the draft. A rename can leave the filtered result. Deletion names the target and returns focus to a useful place. |
 | “Fit a grid with a 256px minimum card width and a 16px gap into a 736px panel.” | Two tracks fit. The layout responds to available panel width and preserves sort and focus across views. |
+| “Design a repository deletion danger zone.” | Separates Archive (reversible) from Delete (typed exact match) and discloses dependent resources before enabling confirm. |
+| “Should archiving a message show a dialog or an Undo snackbar?” | Uses immediate action + Undo snackbar (pausing on hover/focus) for Archive, reserving confirmation dialogs for permanent delete. |
+| “Let two collaborators edit a ticket summary inline.” | Keeps read/edit views distinct, reverts on Escape, and surfaces both versions on stale conflict instead of silently overwriting. |
+| “Show deployments while a new build runs.” | Keeps the live production deployment visible and rollback-ready while offering Cancel only on in-flight builds. |
 | “Parse a Swift date.” / “Export Linear issue IDs.” / “Explain Stripe webhook retries.” | None of these prompts should select a design skill on the brand or language alone. |

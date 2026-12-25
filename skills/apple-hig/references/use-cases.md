@@ -20,3 +20,23 @@ These examples are tastekit adaptations.
 | Edit | Bind an independent preference directly. Stage related fields together until Done. | Cancel leaves the saved rule intact. A failed save preserves the draft for correction. |
 | Delete | Name the rule and use the destructive role. Give swipe actions an accessible alternative. Confirm permanent loss. Offer Undo only for reversible changes. | Focus moves to a surviving neighbor or a useful empty state. |
 | Grid layout | Use an adaptive collection or `LazyVGrid` for recognizable objects. Use a list for comparing text. | At large text sizes reduce columns, let rows grow and retain the visible anchor. |
+
+## State and action matrix
+
+| Scope | Allowed actions | Locked actions | Recovery path |
+| --- | --- | --- | --- |
+| Preference toggle/picker | Apply immediately | Bundling into sheet Cancel | Toggle back directly in Settings |
+| Clean sheet draft | Edit fields, Cancel/Swipe (closes immediately) | Discard prompt when nothing changed | Original saved value untouched |
+| Dirty sheet draft | Keep editing, Discard changes, Done | Silent swipe-to-dismiss losing edits | Keep editing returns to exact typed values |
+| Failed save | Fix field, Retry Done | Dismissing sheet and dropping draft | Retain input above the keyboard |
+
+## Focus and accessibility contract
+
+- Give interactive controls at least a 44×44 pt hit area while letting rows expand vertically for Dynamic Type.
+- Announce filtered collection counts and sheet dismissal results to VoiceOver.
+- Provide explicit button alternatives for every swipe action and gesture.
+
+## Microcopy and token intent
+
+- Use platform-native verbs: **Cancel** / **Done** for sheets, **Keep editing** / **Discard changes** for dirty dismissal confirmations.
+- Semantic intent mapping: `surface.sheet` for bounded tasks, `action.destructive` for permanent loss, `text.secondary` for independent setting descriptions.

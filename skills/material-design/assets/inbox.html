@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox feedback · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; padding-bottom: 5.5rem; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .7rem 0 1rem }
+  h2 { font-size: 1.05rem; margin: 0 0 .5rem }
+  p { margin: .55rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  section, dialog { background: white; border: 1px solid #dadeda; border-radius: .75rem; padding: .95rem 1rem; margin: .65rem 0 }
+  dialog { margin: auto; width: min(92%,26rem); color: inherit }
+  dialog::backdrop { background: #1b273565 }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem }
+  .actions { display: flex; gap: .5rem; flex-wrap: wrap }
+  button { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid #b5bdc7; border-radius: .45rem; padding: .4rem .8rem; cursor: pointer; font-weight: 550; font-size: .88rem; overflow-wrap: anywhere }
+  button:hover { border-color: currentColor }
+  .danger { color: #a62819; border-color: #d48b81 }
+  .danger-solid { background: #a62819; color: white; border-color: #a62819 }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [hidden] { display: none !important }
+  #snackbar { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); width: min(92vw, 34rem); background: #1d242b; color: #f7f9fb; border-radius: .6rem; padding: .7rem .95rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; box-shadow: 0 8px 24px #0003 }
+  #snackbar button { background: transparent; color: #8ad6ff; border-color: #8ad6ff66; min-height: 2.4rem }
+  #snackbar button:hover { background: #8ad6ff1a }
+  #empty { text-align: center; padding: 1.5rem 1rem }
+</style>
+<main>
+  <small>Inbox · Local simulation · Snackbar auto-dismiss pauses on hover/focus</small>
+  <div class="row">
+    <h1>Messages</h1>
+    <small id="count"></small>
+  </div>
+  <p class="note">Archive acts immediately with an Undo snackbar. Delete forever requires confirmation before removal.</p>
+
+  <div id="list"></div>
+  <section id="empty" hidden>
+    <h2 tabindex="-1" id="empty-heading">All caught up</h2>
+    <p class="note" id="empty-note">Archived messages can still be restored.</p>
+    <button id="restore-all">Reset sample messages</button>
+  </section>
+
+  <div id="snackbar" role="status" aria-live="polite" hidden>
+    <span id="snack-text"></span>
+    <button id="snack-undo">Undo</button>
+  </div>
+
+  <dialog aria-labelledby="dlg-title" id="delete-dialog">
+    <h2 id="dlg-title">Delete forever?</h2>
+    <p class="note" id="dlg-desc"></p>
+    <div class="row">
+      <button id="dlg-cancel" autofocus>Cancel</button>
+      <button id="dlg-confirm" class="danger-solid">Delete forever</button>
+    </div>
+  </dialog>
+</main>
+<script type="module">
+  const $ = s => document.querySelector(s);
+  const seed = () => [
+    { id: 'm1', title: 'Q3 launch notes', from: 'Design Ops' },
+    { id: 'm2', title: 'Vendor invoice copy', from: 'Finance' },
+    { id: 'm3', title: 'Accessibility review', from: 'QA Team' }
+  ];
+  let messages = seed();
+  let lastArchived = null;
+  let pendingDelete = null;
+  let timer = null;
+  let paused = false;
+
+  function clearSnackTimer() {
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+
+  function startSnackTimer() {
+    clearSnackTimer();
+    if (paused) return;
+    timer = setTimeout(() => {
+      $('#snackbar').hidden = true;
+      lastArchived = null;
+    }, 6000);
+  }
+
+  function showSnack(entry) {
+    lastArchived = entry;
+    $('#snack-text').textContent = 'Archived "' + entry.item.title + '"';
+    $('#snackbar').hidden = false;
+    startSnackTimer();
+  }
+
+  function render(focusId = null) {
+    const list = $('#list');
+    list.replaceChildren();
+    $('#count').textContent = messages.length + ' active';
+    $('#empty').hidden = messages.length > 0;
+
+    messages.forEach((msg, index) => {
+      const card = document.createElement('section');
+      card.className = 'row';
+      const info = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = msg.title;
+      const meta = document.createElement('div');
+      meta.className = 'note';
+      meta.textContent = msg.from;
+      info.append(title, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const archBtn = document.createElement('button');
+      archBtn.textContent = 'Archive';
+      archBtn.dataset.archiveId = msg.id;
+      archBtn.setAttribute('aria-label', 'Archive ' + msg.title);
+      archBtn.onclick = () => {
+        messages.splice(index, 1);
+        const nextFocus = messages[index]?.id ?? messages[index - 1]?.id ?? null;
+        showSnack({ item: msg, index });
+        render(nextFocus);
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger';
+      delBtn.textContent = 'Delete forever';
+      delBtn.dataset.deleteId = msg.id;
+      delBtn.setAttribute('aria-label', 'Delete forever ' + msg.title);
+      delBtn.onclick = () => {
+        pendingDelete = { item: msg, index, triggerId: msg.id };
+        $('#dlg-desc').textContent = '"' + msg.title + '" will be permanently deleted. This cannot be undone.';
+        $('#delete-dialog').showModal();
+      };
+
+      actions.append(archBtn, delBtn);
+      card.append(info, actions);
+      list.append(card);
+    });
+
+    if (focusId) {
+      const target = list.querySelector('[data-archive-id="' + focusId + '"]');
+      if (target) target.focus();
+    } else if (messages.length === 0) {
+      $('#empty-heading').focus();
+    }
+  }
+
+  $('#snack-undo').onclick = () => {
+    if (!lastArchived) return;
+    clearSnackTimer();
+    const { item, index } = lastArchived;
+    messages.splice(Math.min(index, messages.length), 0, item);
+    lastArchived = null;
+    $('#snackbar').hidden = true;
+    render(item.id);
+  };
+
+  const snack = $('#snackbar');
+  snack.addEventListener('mouseenter', () => { paused = true; clearSnackTimer(); });
+  snack.addEventListener('mouseleave', () => { paused = false; if (!snack.hidden) startSnackTimer(); });
+  snack.addEventListener('focusin', () => { paused = true; clearSnackTimer(); });
+  snack.addEventListener('focusout', () => { paused = false; if (!snack.hidden) startSnackTimer(); });
+
+  const dialog = $('#delete-dialog');
+  $('#dlg-cancel').onclick = () => {
+    dialog.close();
+    if (pendingDelete) {
+      const trigger = $('#list').querySelector('[data-delete-id="' + pendingDelete.triggerId + '"]');
+      trigger?.focus();
+    }
+  };
+  dialog.addEventListener('cancel', () => {
+    if (pendingDelete) {
+      const triggerId = pendingDelete.triggerId;
+      requestAnimationFrame(() => $('#list').querySelector('[data-delete-id="' + triggerId + '"]')?.focus());
+    }
+  });
+  $('#dlg-confirm').onclick = () => {
+    if (!pendingDelete) return;
+    const { index } = pendingDelete;
+    messages.splice(index, 1);
+    const nextFocus = messages[index]?.id ?? messages[index - 1]?.id ?? null;
+    pendingDelete = null;
+    dialog.close();
+    render(nextFocus);
+  };
+
+  $('#restore-all').onclick = () => {
+    clearSnackTimer();
+    $('#snackbar').hidden = true;
+    lastArchived = null;
+    messages = seed();
+    render(messages[0].id);
+  };
+
+  render();
+</script>
+</html>
