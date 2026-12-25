@@ -2,7 +2,7 @@
 
 ## Documented product behavior
 
-The [Atlassian Design System](https://atlassian.design/) and the [DesignSystems.one Atlassian breakdown](https://www.designsystems.one/design-systems/atlassian-design) emphasize collaborative work-item editing. Its [Inline Edit component](https://atlassian.design/components/inline-edit/usage/) separates a compact **read view** from an **edit view** with explicit confirm and cancel controls. It recommends inline editing for single, independent fields (summary, estimate, assignee) and a modal or full form when fields depend on each other or carry significant risk.
+The [Atlassian Design System](https://atlassian.design/) emphasizes collaborative work-item editing. Its [Inline Edit component](https://atlassian.design/components/inline-edit/usage/) separates a compact **read view** from an **edit view** with explicit confirm and cancel controls. It recommends inline editing for single, independent fields (summary, estimate, assignee) and a modal or full form when fields depend on each other or carry significant risk.
 
 ## Try inline edit and conflict recovery
 

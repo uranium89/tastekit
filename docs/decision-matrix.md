@@ -28,5 +28,3 @@ Use this quick reference to match a product situation to the right TasteKit skil
 | Validation timing, error summaries & multi-step reviews | [form-validation](../skills/form-validation/SKILL.md) |
 | Empty/loading/partial/error/unknown states & optimistic UI | [async-feedback](../skills/async-feedback/SKILL.md) |
 | Focus traps, roving tabindex, `aria-live` & touch targets | [accessibility-focus](../skills/accessibility-focus/SKILL.md) |
-
-Reference inspiration: [DesignSystems.one](https://www.designsystems.one/design-systems).

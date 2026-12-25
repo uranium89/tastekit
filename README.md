@@ -24,7 +24,7 @@ Choose skills and agents in the [skills CLI](https://github.com/vercel-labs/skil
 | [atlassian-design](skills/atlassian-design/SKILL.md) | [Inline edit or modal?](skills/atlassian-design/references/use-cases.md) | [Edit a ticket summary inline](skills/atlassian-design/assets/ticket.html). Press Escape to revert or simulate a stale conflict. |
 | [vercel-geist](skills/vercel-geist/SKILL.md) | [What works while a build is in flight?](skills/vercel-geist/references/use-cases.md) | [Start, cancel and roll back deployments](skills/vercel-geist/assets/deployments.html) without hiding live production. |
 
-Each study links to primary sources and distinguishes documented behavior from tastekit's adaptations. [DesignSystems.one](https://www.designsystems.one/design-systems) and its breakdowns (including [Stripe](https://www.designsystems.one/design-systems/stripe-design), [Primer](https://www.designsystems.one/design-systems/primer), [Material 3](https://www.designsystems.one/design-systems/material-design), [Atlassian](https://www.designsystems.one/design-systems/atlassian-design) and [Geist](https://www.designsystems.one/design-systems/vercel-geist)) helped shape the topics. See the [UX decision matrix](docs/decision-matrix.md) to compare exit and recovery models side by side.
+Each study links to primary sources and distinguishes documented behavior from tastekit's adaptations. See the [UX decision matrix](docs/decision-matrix.md) to compare exit and recovery models side by side.
 
 ## Six workflow guides
 

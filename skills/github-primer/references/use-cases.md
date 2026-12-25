@@ -2,7 +2,7 @@
 
 ## Documented product behavior
 
-[GitHub Primer](https://primer.style/) and the [DesignSystems.one Primer breakdown](https://www.designsystems.one/design-systems/primer) describe a system built for high-stakes developer operations. In GitHub's [repository settings and danger zone](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-repository-settings), irreversible actions such as deleting a repository are visually grouped apart from ordinary settings and require explicit typed confirmation matching the full repository name. Archiving a repository makes it read-only while preserving issues, pull requests and history, and remains reversible.
+[GitHub Primer](https://primer.style/) is built for high-stakes developer operations. In GitHub's [repository settings and danger zone](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-repository-settings), irreversible actions such as deleting a repository are visually grouped apart from ordinary settings and require explicit typed confirmation matching the full repository name. Archiving a repository makes it read-only while preserving issues, pull requests and history, and remains reversible.
 
 ## Try risk tiers
 

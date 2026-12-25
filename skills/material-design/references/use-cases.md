@@ -2,7 +2,7 @@
 
 ## Documented product behavior
 
-[Material Design 3](https://m3.material.io/) and the [DesignSystems.one Material 3 breakdown](https://www.designsystems.one/design-systems/material-design) distinguish lightweight [snackbars](https://m3.material.io/components/snackbar/overview) from blocking [dialogs](https://m3.material.io/components/dialogs/overview). Snackbars give brief, single-line feedback after a process finishes and may expose a single text action such as **Undo**. They should never interrupt flow when the action can be safely reversed, and they must never stack. Dialogs interrupt the user to confirm critical or irreversible decisions before execution.
+[Material Design 3](https://m3.material.io/) distinguishes lightweight [snackbars](https://m3.material.io/components/snackbar/overview) from blocking [dialogs](https://m3.material.io/components/dialogs/overview). Snackbars give brief, single-line feedback after a process finishes and may expose a single text action such as **Undo**. They should never interrupt flow when the action can be safely reversed, and they must never stack. Dialogs interrupt the user to confirm critical or irreversible decisions before execution.
 
 ## Try both paths
 

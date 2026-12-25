@@ -2,7 +2,7 @@
 
 ## Documented product behavior
 
-The [Vercel Geist Design System](https://vercel.com/geist/introduction) and the [DesignSystems.one Geist breakdown](https://www.designsystems.one/design-systems/vercel-geist) prioritize high-contrast operational clarity for developer pipelines. Vercel's [deployment documentation](https://vercel.com/docs/deployments/overview) distinguishes `Queued`, `Building`, `Ready`, `Error` and `Canceled` states, keeps historical deployments inspectable, and allows [instant rollback](https://vercel.com/docs/instant-rollback) to a previously ready production deployment without rebuilding.
+The [Vercel Geist Design System](https://vercel.com/geist/introduction) prioritizes high-contrast operational clarity for developer pipelines. Vercel's [deployment documentation](https://vercel.com/docs/deployments/overview) distinguishes `Queued`, `Building`, `Ready`, `Error` and `Canceled` states, keeps historical deployments inspectable, and allows [instant rollback](https://vercel.com/docs/instant-rollback) to a previously ready production deployment without rebuilding.
 
 ## Try lifecycle transitions
 
