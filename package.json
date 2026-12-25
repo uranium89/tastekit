@@ -1,0 +1,18 @@
+{
+  "name": "tastekit",
+  "private": true,
+  "license": "MIT",
+  "description": "Design skills for Codex, Claude Code, and OpenCode",
+  "scripts": {
+    "test": "node --test tests/skills.test.mjs",
+    "test:examples": "node --test tests/examples.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "skills": "1.12.2",
+    "yaml": "2.9.1"
+  }
+}

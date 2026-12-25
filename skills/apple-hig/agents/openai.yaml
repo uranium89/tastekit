@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apple HIG"
+  short_description: "Design and review native iPhone, iPad, and Mac UI"
+  default_prompt: "Use $apple-hig to decide which changes apply immediately and which need a sheet with Cancel and Done."

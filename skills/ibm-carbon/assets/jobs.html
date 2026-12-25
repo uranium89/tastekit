@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Batch actions · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .7rem 0 1rem }
+  p { margin: .65rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem }
+  button, input { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid #b5bdc7; border-radius: .45rem; max-width: 100%; padding: .45rem .75rem }
+  button { cursor: pointer; font-weight: 550; font-size: .9rem; overflow-wrap: anywhere }
+  button:hover { border-color: currentColor }
+  button:disabled { opacity: .5; cursor: default }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [role=status] { color: #145b49 }
+  [hidden] { display: none !important }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem }
+  th, td { border-bottom: 1px solid #cdd4ce; padding: .5rem .25rem }
+  tr:has(input:checked) { background: #e6f1ed }
+  tr > :last-child { text-align: right }
+  input { width: 1.1rem; height: 1.1rem; margin: .2rem; vertical-align: middle }
+  #batch { background: #193d36; color: white; padding: .6rem }
+  #batch button { color: #193d36 }
+  #browse { padding: .8rem 0 }
+  @media(max-width:26rem) { th,td { padding: .5rem .15rem } td button { padding-inline: .4rem } }
+</style>
+<main>
+  <small>Processing jobs · Local simulation</small>
+  <h1>Failed imports</h1>
+  <p class="note">Select several jobs to retry them together. The first retry of Catalog will fail. Watch what stays selected.</p>
+  <div id="browse" class="row"><strong>Job history</strong><span id="count"></span></div>
+  <div class="row" id="batch" hidden>
+    <strong id="scope"></strong>
+    <button id="retry">Retry selected</button><button id="cancel">Cancel</button>
+  </div>
+  <table aria-label="Import jobs">
+    <thead><tr><th><input type="checkbox" id="all" aria-label="Select all failed jobs"></th><th scope="col">Import</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p role="status"></p>
+</main>
+<script type="module">
+  const $ = selector => document.querySelector(selector);
+  const all = $('#all');
+  const rows = ['Orders', 'Catalog', 'Returns'].map(name => {
+    const tr = $('tbody').insertRow();
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.setAttribute('aria-label', 'Select ' + name);
+    tr.insertCell().append(box);
+    tr.insertCell().textContent = name;
+    const status = tr.insertCell();
+    status.textContent = 'Failed';
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry';
+    retry.setAttribute('aria-label', 'Retry ' + name);
+    tr.insertCell().append(retry);
+    const row = { box, status, retry, failOnce: name === 'Catalog' };
+    box.onchange = () => update();
+    retry.onclick = () => run([row]);
+    return row;
+  });
+  const eligible = () => rows.filter(row => !row.box.disabled);
+  const selected = () => eligible().filter(row => row.box.checked);
+  function update(message = '') {
+    const count = selected().length;
+    const total = eligible().length;
+    all.disabled = total === 0;
+    all.checked = total > 0 && count === total;
+    all.indeterminate = count > 0 && count < total;
+    $('#batch').hidden = count === 0;
+    $('#browse').hidden = count > 0;
+    $('#scope').textContent = count + ' selected';
+    $('#count').textContent = total + ' failed';
+    for (const row of rows) row.retry.disabled = count > 0 || row.box.disabled;
+    $('[role=status]').textContent = message;
+  }
+  function run(group) {
+    let failed = 0;
+    for (const row of group) {
+      if (row.failOnce) {
+        row.failOnce = false;
+        failed++;
+      } else {
+        row.box.checked = false;
+        row.box.disabled = true;
+        row.status.textContent = 'Queued';
+      }
+    }
+    update((group.length - failed) + ' queued. ' + (failed ? 'Catalog failed. Try again.' : ''));
+    if (selected().length) $('#retry').focus();
+    else if (eligible().length) eligible()[0].box.focus();
+    else { $('h1').tabIndex = -1; $('h1').focus(); }
+  }
+  all.onchange = () => {
+    for (const row of eligible()) row.box.checked = all.checked;
+    update();
+  };
+  $('#cancel').onclick = () => {
+    const first = selected()[0];
+    for (const row of selected()) row.box.checked = false;
+    update();
+    first.box.focus();
+  };
+  $('#retry').onclick = () => run(selected());
+  update();
+</script>
+</html>

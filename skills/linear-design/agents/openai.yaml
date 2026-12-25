@@ -1,0 +1,4 @@
+interface:
+  display_name: "Linear interactions"
+  short_description: "Design resumable drafts and keyboard-driven queues"
+  default_prompt: "Use $linear-design to help someone pause issue creation, inspect another issue, and resume their draft."

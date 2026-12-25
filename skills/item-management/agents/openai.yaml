@@ -1,0 +1,4 @@
+interface:
+  display_name: "Item management"
+  short_description: "Design create, detail, edit, and delete flows"
+  default_prompt: "Use $item-management to design the create, edit, and delete flows for a service, including validation and recovery."

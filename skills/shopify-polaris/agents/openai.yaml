@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Polaris"
+  short_description: "Protect unsaved work in merchant admin forms"
+  default_prompt: "Use $shopify-polaris to design the save and exit behavior of this product editor."

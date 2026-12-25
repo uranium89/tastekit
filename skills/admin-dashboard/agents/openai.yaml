@@ -1,0 +1,4 @@
+interface:
+  display_name: "Admin dashboard"
+  short_description: "Design dashboards, record tables, filters, and bulk actions"
+  default_prompt: "Use $admin-dashboard to design an operations overview that leads from a count to the records needing action."

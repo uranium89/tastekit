@@ -1,0 +1,29 @@
+name: tastekit checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run test:examples
+
+  swiftui:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Type-check the SwiftUI example
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck \
+            -target "$(uname -m)-apple-ios16.0-simulator" \
+            skills/apple-hig/assets/AlertSettings.swift

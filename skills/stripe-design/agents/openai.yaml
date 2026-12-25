@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stripe interactions"
+  short_description: "Design transaction review, commitment, and recovery"
+  default_prompt: "Use $stripe-design to show which actions are available before and after a customer invoice is finalized."

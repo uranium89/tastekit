@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dismiss an unfinished task · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .7rem 0 1rem }
+  h2 { font-size: 1.1rem }
+  p { margin: .65rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  section, dialog { background: white; border: 1px solid #dadeda; border-radius: .75rem; padding: 1rem; margin: .8rem 0 }
+  dialog { margin: auto; width: min(92%,26rem); color: inherit }
+  dialog::backdrop { background: #1b273565 }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem }
+  button, input { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid #b5bdc7; border-radius: .45rem; max-width: 100%; padding: .45rem .75rem }
+  input:not([type=checkbox]) { display: block; width: 100%; margin: .35rem 0 1rem }
+  button { cursor: pointer; font-weight: 550; font-size: .9rem; overflow-wrap: anywhere }
+  button:hover { border-color: currentColor }
+  button:disabled { opacity: .5; cursor: default }
+  .primary { background: #193d36; color: white; border-color: #193d36 }
+  .danger { color: #a62819 }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [role=status] { color: #145b49 }
+  #sheet { margin-bottom: 0; max-height: 90dvh }
+  #sheet .row { margin-bottom: 1rem }
+</style>
+<main>
+  <small>Calendar · Web illustration of HIG guidance</small>
+  <h1>Friday</h1>
+  <section><div class="row"><strong id="name">Design review</strong><button id="edit">Edit event</button></div>
+    <p id="place">Studio A</p>
+  </section>
+  <label><input type="checkbox" checked> Show weekends</label>
+  <p id="preference" class="note">Weekends visible</p>
+  <p class="note">The display preference changes immediately. Edit the event location, then cancel to see how the draft is protected.</p>
+  <p role="status"></p>
+  <dialog id="sheet" aria-labelledby="title">
+    <form>
+      <div class="row"><button type="button" id="cancel">Cancel</button><button id="done" class="primary">Done</button></div>
+      <h2 id="title">Edit event</h2>
+      <label>Event name<input autofocus id="draftName" required maxlength="60"></label>
+      <label>Location<input id="draftPlace" required maxlength="60"></label>
+    </form>
+  </dialog>
+  <dialog id="check" aria-labelledby="question">
+    <h2 id="question">Discard your event changes?</h2>
+    <div class="row"><button autofocus id="keep">Keep editing</button><button class="danger" id="drop">Discard changes</button></div>
+  </dialog>
+</main>
+<script type="module">
+  const $ = selector => document.querySelector(selector);
+  const sheet = $('#sheet'), check = $('#check');
+  const name = $('#draftName'), place = $('#draftPlace');
+  const dirty = () => name.value !== $('#name').textContent || place.value !== $('#place').textContent;
+  $('input[type=checkbox]').onchange = event => {
+    $('#preference').textContent = event.target.checked ? 'Weekends visible' : 'Weekends hidden';
+  };
+  $('#edit').onclick = () => {
+    name.value = $('#name').textContent;
+    place.value = $('#place').textContent;
+    $('[role=status]').textContent = '';
+    $('#done').disabled = true;
+    sheet.showModal();
+  };
+  sheet.oninput = () => { $('#done').disabled = !dirty() || !name.value.trim() || !place.value.trim(); };
+  function cancel() { if (dirty()) check.showModal(); else sheet.close(); }
+  $('#cancel').onclick = cancel;
+  sheet.oncancel = event => { event.preventDefault(); cancel(); };
+  $('#keep').onclick = () => check.close();
+  $('#drop').onclick = () => {
+    check.close();
+    sheet.close();
+    $('[role=status]').textContent = 'Changes discarded.';
+  };
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    if ($('#done').disabled) return;
+    $('#name').textContent = name.value.trim();
+    $('#place').textContent = place.value.trim();
+    sheet.close();
+    $('[role=status]').textContent = 'Event updated.';
+  };
+</script>
+</html>

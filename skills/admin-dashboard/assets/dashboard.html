@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert rules · Beacon admin demo</title>
+<style>
+  :root {
+    --ink: #142f2d; --muted: #506867; --line: #dce5e3; --paper: #fff;
+    --canvas: #f4f7f6; --green: #096752; --red: #ad3227;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: .9375rem/1.5 system-ui, sans-serif }
+  button, input, select {
+    font: inherit; color: inherit; border-radius: .55rem; border: 1px solid #cbd8d5;
+    background: white; padding: .6rem .9rem; min-height: 2.75rem; min-width: 0;
+  }
+  button { cursor: pointer; font-weight: 550 }
+  button:hover { background: #eff5f3 }
+  button:disabled { opacity: .55; cursor: default }
+  :focus-visible { outline: 3px solid #3677dc; outline-offset: 2px }
+  .primary, .summary [aria-pressed=true] { background: var(--ink); color: white; border-color: var(--ink) }
+  .primary:hover { background: var(--green) }
+  .danger { background: var(--red); color: white; border-color: var(--red) }
+  .danger:hover { background: #86241c }
+  .quiet { color: var(--red); border-color: transparent; margin-right: auto }
+  main, header > div { width: min(92%, 68rem); margin: auto }
+  .row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap }
+  header { border-bottom: 1px solid var(--line); background: var(--paper) }
+  header > div { min-height: 4.25rem; font-size: .875rem; color: var(--muted) }
+  header strong { display: flex; align-items: center; gap: .65rem; font-size: 1.1rem; color: var(--ink); letter-spacing: -.02em }
+  header small { margin-left: auto }
+  .mark { display: flex; gap: 3px; transform: skew(-20deg); align-items: end; margin-left: .18rem }
+  .mark i { width: 5px; height: 10px; border-radius: 1px; background: var(--green) }
+  .mark i:nth-child(2) { height: 15px }
+  .mark i:last-child { height: 20px }
+  h1, h2, h3, p, dl, dd { margin: 0 }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.15rem); letter-spacing: -.03em; line-height: 1.2 }
+  h2 { font-size: 1.4rem; line-height: 1.3 }
+  h3 { font-size: 1rem }
+  p, dt, small { color: var(--muted) }
+  .title { margin: 2.4rem 0 1.55rem; justify-content: space-between }
+  .summary, ul { display: grid; gap: 1rem; padding: 0; margin: 0 }
+  .summary { grid-template-columns: repeat(3, minmax(0,1fr)); margin-bottom: 2rem }
+  .summary button {
+    font-size: .9rem; text-align: left; padding: 1rem 1.25rem; border: 1px solid var(--line);
+    border-radius: .9rem; display: grid; gap: .35rem; font-weight: 500;
+  }
+  .summary b { font-size: 2.05rem; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums }
+  .summary span { display: flex; align-items: center; justify-content: space-between; gap: .35rem }
+  .summary svg { color: var(--green); width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7 }
+  .summary button:last-child svg { color: #a75a08 }
+  .summary button[aria-pressed=true] svg { color: #9bedd1 }
+  .tools { gap: .65rem }
+  .search { display: flex; align-items: center; position: relative; flex: 1 1 14rem; min-width: 0 }
+  .search svg { position: absolute; left: .82rem; pointer-events: none; color: var(--muted) }
+  input[type=search] { padding-left: 2.5rem; width: 100% }
+  input::placeholder { color: var(--muted) }
+  .switch { display: inline-flex; padding: 3px; background: #e3ebe9; border-radius: .65rem }
+  .switch button { border: 0; padding: .35rem .9rem; min-height: 2.38rem; background: transparent; color: var(--muted) }
+  .switch [aria-pressed=true] { background: white; color: var(--ink); box-shadow: 0 1px 3px #19302c20 }
+  .feedback { margin: .85rem 0; font-size: .875rem; gap: .35rem 1rem }
+  #notice { color: var(--green) }
+  #clear { padding: .15rem .4rem; min-height: 1.7rem; border: 0; color: var(--green); text-decoration: underline; background: transparent }
+  .panel, li, dialog { background: var(--paper); border-radius: .9rem; border: 1px solid var(--line); overflow-wrap: anywhere }
+  table { width: 100%; border-spacing: 0; table-layout: fixed }
+  th, td { text-align: left; padding: .65rem 1.15rem }
+  thead th { color: var(--muted); font-size: .8125rem; font-weight: 550; background: #edf3f1 }
+  th:first-child { width: 33% }
+  thead th:first-child { border-top-left-radius: .85rem }
+  th:last-child { width: 6.5rem; border-top-right-radius: .85rem }
+  th:nth-child(3), td:nth-child(3), td:last-child, th:last-child { text-align: right }
+  tbody td, tbody th { border-top: 1px solid var(--line); font-variant-numeric: tabular-nums }
+  .open, .edit { border: 0; padding: .35rem .2rem; background: transparent; text-align: left; overflow-wrap: anywhere; min-height: 2.3rem }
+  .open { font-weight: 600; max-width: 100% }
+  .edit { font-weight: 550; color: var(--green); padding-inline: .6rem }
+  .open:hover, .edit:hover { text-decoration: underline; background: #eff7f5 }
+  .state { display: inline-flex; align-items: center; gap: .42rem; padding: .2rem .62rem; border-radius: 2rem; background: #e0f5ec; color: var(--green); font-size: .81rem; font-weight: 550 }
+  .state::before { content: ''; height: .42rem; width: .42rem; background: currentColor; border-radius: 50% }
+  .paused { background: #fff1d9; color: #875009 }
+  ul { list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)) }
+  li { display: flex; flex-direction: column; gap: .35rem; min-width: 0; padding: 1.1rem }
+  li .row { justify-content: space-between }
+  li h3 { margin-bottom: 1rem }
+  li footer { border-top: 1px solid var(--line); padding-top: .55rem; margin-top: auto }
+  .threshold { font-size: 1.15rem; font-variant-numeric: tabular-nums; font-weight: 600 }
+  #empty { text-align: center; padding: 3rem 1rem }
+  #empty p { margin: .65rem 0 1rem }
+  main > footer { padding: 1rem 0 2rem; font-size: .825rem; color: var(--muted) }
+  dialog { padding: 1.5rem; color: inherit; width: min(92%, 28rem); max-height: 92dvh; box-shadow: 0 16px 80px #21393633 }
+  dialog::backdrop { background: #0e262b75 }
+  dialog p, dialog label, dl { display: block; margin-top: 1rem }
+  dialog label { font-weight: 550 }
+  dialog input:not([type=checkbox]), dialog select { display: block; margin-top: .35rem; width: 100%; font-weight: 400 }
+  input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin: 0 .35rem 0 0; min-height: 0; vertical-align: middle; accent-color: var(--green) }
+  dialog footer { margin-top: 1.5rem; justify-content: end }
+  dt { margin-top: .6rem; font-size: .85rem }
+  dd { font-weight: 550 }
+  [aria-invalid=true] { border-color: var(--red) }
+  [role=alert] { color: var(--red); font-size: .875rem }
+  .compact { display: none }
+  [hidden] { display: none !important }
+  #impact { padding: .9rem; background: #f1f3ff; color: var(--ink); border-radius: .55rem; font-size: .9rem }
+  #impact dt { font-weight: 500; margin: 0 }
+  #impact dd + dt { margin-top: .5rem }
+
+  #keys { font-size: .8rem; margin: 0 0 .8rem }
+  @media (max-width: 48rem) {
+    .summary { gap: .5rem; margin-bottom: 1.3rem }
+    .summary button { padding: .7rem; font-size: .85rem }
+    .summary b { font-size: 1.6rem }
+    .summary svg, .wide, .navigation { display: none }
+    .compact { display: block; font-weight: 400; font-size: .8rem }
+    .title { margin: 1.6rem 0 1.1rem }
+    .search { flex-basis: 100% }
+    #sort { flex: 1 }
+    th, td { padding: .65rem .55rem }
+    th:first-child { width: auto }
+    th:last-child { width: 3.5rem }
+    th:nth-child(4) { width: 6.4rem }
+    .state { white-space: nowrap; gap: .32rem; padding-inline: .45rem }
+    .open, .edit { padding-inline: 0; min-height: 2.75rem }
+    .switch button { min-height: 2.75rem; padding-inline: .6rem }
+  }
+  @media (max-width: 25rem) {
+    .tools { gap: .4rem }
+    #sort { padding-inline: .3rem; font-size: .85rem }
+    .summary button { padding: .55rem; font-size: .8rem }
+    dialog { padding: 1rem }
+    dialog footer.row { gap: .45rem }
+    dialog footer button { padding-inline: .65rem }
+  }
+</style>
+
+<body>
+<header><div class="row">
+  <strong><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Beacon</strong>
+  <span class="navigation">/ &nbsp; Operations</span>
+  <small>Sample workspace</small>
+</div></header>
+<main>
+  <div class="row title">
+    <h1>Alert rules</h1>
+    <button class="primary" id="create"><span aria-hidden="true">＋ </span>Create rule</button>
+  </div>
+  <div class="summary" role="group" aria-label="Filter by state, totals across all services">
+    <button data-scope="all" aria-pressed="true">
+      <span>All rules <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></span><b></b>
+    </button>
+    <button data-scope="active" aria-pressed="false">
+      <span>Active <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12h6l3-9 4 18 3-9h6"/></svg></span><b></b>
+    </button>
+    <button data-scope="paused" aria-pressed="false">
+      <span>Paused <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8v8m4-8v8"/></svg></span><b></b>
+    </button>
+  </div>
+  <div class="row tools">
+    <label class="search">
+      <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="m10 10 4.5 4.5"/></svg>
+      <input type="search" placeholder="Search rules or services" aria-label="Search rules or services">
+    </label>
+    <select id="sort" aria-label="Sort rules">
+      <option value="name">Name A–Z</option>
+      <option value="threshold">Threshold ↑</option>
+    </select>
+    <div class="switch" role="group" aria-label="View">
+      <button aria-pressed="true" data-view="table">Table</button>
+      <button aria-pressed="false" data-view="grid">Grid</button>
+    </div>
+  </div>
+  <div class="row feedback">
+    <p role="status" aria-atomic="true"><span id="count"></span> <span id="notice"></span></p>
+    <button id="clear" hidden>Clear filters</button>
+  </div>
+  <p id="keys">On a rule name, use ↑ ↓ to move, Enter for details, or E to edit.</p>
+  <div class="panel" id="table">
+    <table aria-label="Alert rules">
+      <thead><tr><th scope="col">Rule</th><th scope="col" class="wide">Service</th><th scope="col" class="wide">p95 threshold</th><th scope="col">State</th><th scope="col">Edit</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <ul id="grid" aria-label="Alert rules" hidden></ul>
+  <section id="empty" class="panel" hidden>
+    <h2></h2><p></p><button class="primary"></button>
+  </section>
+  <footer>Sample data · Reload to reset your changes.</footer>
+</main>
+
+<dialog id="detail" aria-labelledby="rule-title">
+  <h2 id="rule-title"></h2>
+  <dl>
+    <dt>Service</dt><dd id="service-value"></dd>
+    <dt>Condition</dt><dd id="condition"></dd>
+    <dt>State</dt><dd id="state-value"></dd>
+  </dl>
+  <footer class="row">
+    <button class="quiet" id="delete">Delete</button>
+    <button id="close" autofocus>Close</button>
+    <button class="primary" id="change">Edit</button>
+  </footer>
+</dialog>
+
+<dialog id="editor" aria-labelledby="form-title">
+  <form novalidate>
+    <h2 id="form-title"></h2>
+    <label>Rule name<input id="name" required maxlength="80" autofocus aria-describedby="name-error"></label>
+    <div id="name-error" role="alert"></div>
+    <label>Service<select id="service"><option>Gateway</option><option>Delivery</option><option>Storage</option><option>Workers</option></select></label>
+    <label>p95 latency above (ms)<input id="threshold" type="number" min="1" max="60000" required aria-describedby="limit threshold-error"></label>
+    <small id="limit">Enter a whole number from 1 to 60000.</small>
+    <div id="threshold-error" role="alert"></div>
+    <label><input id="active" type="checkbox">Active</label>
+    <small>Only active rules evaluate new requests.</small>
+    <dl id="impact" aria-live="polite">
+      <dt>Saved</dt><dd id="before"></dd>
+      <dt>Proposed</dt><dd id="after"></dd>
+    </dl>
+    <p>⌘ or Ctrl + Enter to save · Esc to cancel</p>
+    <footer class="row"><button id="cancel" type="button">Cancel</button><button id="save" class="primary"></button></footer>
+  </form>
+</dialog>
+
+<dialog id="discard" aria-labelledby="discard-title">
+  <h2 id="discard-title">Discard unsaved changes?</h2>
+  <footer class="row"><button id="keep" autofocus>Keep editing</button><button class="danger" id="drop">Discard changes</button></footer>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="delete-title" aria-describedby="effect">
+  <h2 id="delete-title"></h2>
+  <p id="effect">This removes the rule from this demo. Reloading resets all sample data.</p>
+  <footer class="row"><button id="back" autofocus>Cancel</button><button class="danger" id="remove">Delete rule</button></footer>
+</dialog>
+
+<template id="record">
+  <tr>
+    <th scope="row"><button class="open"></button><small class="compact"></small></th>
+    <td class="wide service"></td><td class="wide limit"></td>
+    <td><span class="state"></span></td><td><button class="edit">Edit</button></td>
+  </tr>
+</template>
+<template id="card">
+  <li>
+    <div class="row"><p class="service"></p><span class="state"></span></div>
+    <h3><button class="open"></button></h3>
+    <footer class="row"><div><small>p95 above</small><div class="threshold limit"></div></div><button class="edit">Edit</button></footer>
+  </li>
+</template>
+<script type="module">
+  const rules = [
+    { id: 1, name: 'API latency', service: 'Gateway', threshold: 450, active: true },
+    { id: 2, name: 'Attachment upload', service: 'Storage', threshold: 1200, active: false },
+    { id: 3, name: 'Email dispatch', service: 'Delivery', threshold: 800, active: true },
+    { id: 4, name: 'Job processing', service: 'Workers', threshold: 1500, active: true },
+    { id: 5, name: 'Session lookup', service: 'Gateway', threshold: 90, active: false },
+    { id: 6, name: 'Webhook delivery', service: 'Delivery', threshold: 650, active: true },
+  ];
+  let nextId = rules.length + 1;
+  const $ = selector => document.querySelector(selector);
+  const search = $('input[type=search]');
+  const editor = $('#editor');
+  const detail = $('#detail');
+  const discard = $('#discard');
+  const confirm = $('#confirm');
+  const title = $('#name');
+  const threshold = $('#threshold');
+  const state = rule => rule.active ? 'Active' : 'Paused';
+  let current, origin, initial, fromDetail;
+
+  function visibleRules() {
+    const query = search.value.trim().toLowerCase();
+    const scope = $('.summary [aria-pressed=true]').dataset.scope;
+    return rules.filter(rule =>
+      (scope === 'all' || scope === state(rule).toLowerCase()) &&
+      [rule.name, rule.service].some(field => field.toLowerCase().includes(query))
+    ).sort((a, b) =>
+      ($('#sort').value === 'threshold' && a.threshold - b.threshold) ||
+      a.name.localeCompare(b.name) || a.id - b.id
+    );
+  }
+
+  function render(message = '', visible = visibleRules()) {
+    const grid = $('[data-view=grid]').ariaPressed === 'true';
+    const active = rules.filter(rule => rule.active).length;
+    $('[data-scope=all] b').textContent = rules.length;
+    $('[data-scope=active] b').textContent = active;
+    $('[data-scope=paused] b').textContent = rules.length - active;
+    $('#count').textContent = 'Showing ' + visible.length + ' of ' + rules.length + (rules.length === 1 ? ' rule.' : ' rules.');
+    $('#notice').textContent = message;
+    $('#clear').hidden = !search.value && $('[data-scope=all]').ariaPressed === 'true';
+    $('#table').hidden = grid || !visible.length;
+    $('#grid').hidden = !grid || !visible.length;
+    $('#empty').hidden = visible.length > 0;
+    $('#keys').hidden = !visible.length;
+    $('#empty h2').textContent = rules.length ? 'No matching rules' : 'No alert rules yet';
+    $('#empty p').textContent = rules.length ? 'Try another service or reset your filters.' : 'Create a rule to watch for slow requests.';
+    $('#empty button').textContent = rules.length ? 'Show all rules' : 'Create first rule';
+    $('#empty button').onclick = rules.length ? clearFilters : () => edit(null, $('#empty button'));
+
+    $('tbody').replaceChildren();
+    $('#grid').replaceChildren();
+    for (const rule of visible) {
+      const item = $(grid ? '#card' : '#record').content.firstElementChild.cloneNode(true);
+      const open = item.querySelector('.open');
+      const change = item.querySelector('.edit');
+      const value = rule.threshold + ' ms';
+      open.textContent = rule.name;
+      open.dataset.id = rule.id;
+      open.onclick = () => inspect(rule, open);
+      open.setAttribute('aria-keyshortcuts', 'E');
+      change.setAttribute('aria-label', 'Edit ' + rule.name);
+      change.onclick = () => edit(rule, change);
+      item.querySelector('.service').textContent = rule.service;
+      item.querySelector('.limit').textContent = value;
+      item.querySelector('.state').textContent = state(rule);
+      item.querySelector('.state').classList.toggle('paused', !rule.active);
+      if (!grid) item.querySelector('.compact').textContent = rule.service + ' · p95 above ' + value;
+      $(grid ? '#grid' : 'tbody').append(item);
+    }
+  }
+
+  function clearFilters() {
+    search.value = '';
+    $('[data-scope=all]').click();
+    search.focus();
+  }
+  for (const group of ['.summary', '.switch']) {
+    const buttons = document.querySelectorAll(group + ' button');
+    for (const button of buttons) button.onclick = () => {
+      for (const other of buttons) other.ariaPressed = String(other === button);
+      render();
+    };
+  }
+  $('#clear').onclick = clearFilters;
+  search.oninput = () => render();
+  $('#sort').onchange = () => render();
+  $('main').onkeydown = event => {
+    if (!event.target.matches('.open') ||
+        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (event.key === 'e') {
+      event.preventDefault();
+      edit(rules.find(rule => rule.id === Number(event.target.dataset.id)), event.target);
+    } else if (['ArrowUp', 'ArrowDown'].includes(event.key)) {
+      event.preventDefault();
+      const items = [...document.querySelectorAll('.open')];
+      const offset = event.key === 'ArrowUp' ? -1 : 1;
+      items[items.indexOf(event.target) + offset]?.focus();
+    }
+  };
+  editor.onkeydown = event => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      if (!$('#save').disabled) $('form').requestSubmit();
+    }
+  };
+
+  function inspect(rule, trigger) {
+    current = rule;
+    origin = trigger;
+    $('#rule-title').textContent = rule.name;
+    $('#service-value').textContent = rule.service;
+    $('#condition').textContent = 'p95 latency above ' + rule.threshold + ' ms';
+    $('#state-value').textContent = state(rule);
+    detail.showModal();
+  }
+  $('#close').onclick = () => { detail.close(); origin.focus(); };
+  $('#change').onclick = () => { detail.close(); edit(current, origin, true); };
+  $('#create').onclick = () => edit(null, $('#create'));
+
+  function draft() {
+    return { name: title.value, service: $('#service').value,
+      threshold: threshold.value, active: $('#active').checked };
+  }
+
+  function updateImpact() {
+    const proposed = draft();
+    const condition = threshold.validity.valid ? proposed.threshold + ' ms' : 'Check threshold';
+    $('#impact dt').hidden = $('#before').hidden = !current;
+    if (current) $('#before').textContent = [current.service, current.threshold + ' ms', state(current)].join(' · ');
+    $('#after').textContent = [proposed.service, condition, state(proposed)].join(' · ');
+  }
+
+  function error(field, text) {
+    field.setAttribute('aria-invalid', String(Boolean(text)));
+    $('#' + field.id + '-error').textContent = text;
+  }
+  function edit(rule, trigger, viaDetail = false) {
+    current = rule;
+    origin = trigger;
+    fromDetail = viaDetail;
+    $('#form-title').textContent = rule ? 'Edit “' + rule.name + '”' : 'Create rule';
+    $('#save').textContent = rule ? 'Save changes' : 'Create rule';
+    title.value = rule?.name ?? '';
+    $('#service').value = rule?.service ?? 'Gateway';
+    threshold.value = rule?.threshold ?? 500;
+    $('#active').checked = rule?.active ?? true;
+    for (const field of [title, threshold]) error(field, '');
+    initial = JSON.stringify(draft());
+    $('#save').disabled = Boolean(rule);
+    updateImpact();
+    editor.showModal();
+  }
+  const dirty = () => JSON.stringify(draft()) !== initial;
+  editor.oninput = event => {
+    if ([title, threshold].includes(event.target)) error(event.target, '');
+    $('#save').disabled = Boolean(current) && !dirty();
+    updateImpact();
+  };
+  function leaveEditor() {
+    editor.close();
+    if (fromDetail) inspect(current, origin);
+    else origin.focus();
+  }
+  function requestCancel() {
+    if (dirty()) discard.showModal();
+    else leaveEditor();
+  }
+  editor.oncancel = event => { event.preventDefault(); requestCancel(); };
+  $('#cancel').onclick = requestCancel;
+  $('#keep').onclick = () => discard.close();
+  $('#drop').onclick = () => { discard.close(); leaveEditor(); };
+
+  // The trigger may have moved or disappeared after an edit or deletion.
+  function finish(rule, oldIndex, action) {
+    const items = visibleRules();
+    const match = items.find(item => item.id === rule.id);
+    const target = match ?? items[oldIndex] ?? items.at(-1);
+    const outside = !match && action !== 'Deleted';
+    render(action + ' “' + rule.name + '”.' + (outside ? ' Hidden by current filters.' : ''), items);
+    if (target) $('.open[data-id="' + target.id + '"]').focus();
+    else $('#empty button').focus();
+  }
+
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    const values = draft();
+    values.name = values.name.trim();
+    const duplicate = rules.some(rule => rule !== current && rule.name.toLowerCase() === values.name.toLowerCase());
+    error(title, !values.name ? 'Enter a rule name.' : duplicate ? 'That name is already in use. Choose another.' : '');
+    error(threshold, threshold.validity.valid ? '' : 'Use a whole number from 1 to 60000.');
+    const invalid = $('#editor [aria-invalid=true]');
+    if (invalid) return invalid.focus();
+    values.threshold = Number(values.threshold);
+    const index = visibleRules().indexOf(current);
+    const saved = current ?? { id: nextId++ };
+    Object.assign(saved, values);
+    if (!current) rules.push(saved);
+    editor.close();
+    finish(saved, index, current ? 'Updated' : 'Created');
+  };
+
+  $('#delete').onclick = () => {
+    detail.close();
+    $('#delete-title').textContent = 'Delete “' + current.name + '”?';
+    $('#effect').textContent = current.service + ' will lose one ' + state(current).toLowerCase() +
+      ' rule. Reloading resets all sample data.';
+    confirm.showModal();
+  };
+  $('#back').onclick = () => {
+    confirm.close();
+    inspect(current, origin);
+    $('#delete').focus();
+  };
+  confirm.oncancel = event => { event.preventDefault(); $('#back').click(); };
+  $('#remove').onclick = () => {
+    const index = visibleRules().indexOf(current);
+    rules.splice(rules.indexOf(current), 1);
+    confirm.close();
+    finish(current, index, 'Deleted');
+  };
+  render();
+</script>
+</html>

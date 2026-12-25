@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grid layout"
+  short_description: "Design responsive card grids and table-to-grid switching"
+  default_prompt: "Use $grid-layout to make this catalog responsive while preserving filters and keyboard order when changing views."

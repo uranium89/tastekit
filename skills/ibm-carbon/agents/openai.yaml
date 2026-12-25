@@ -1,0 +1,4 @@
+interface:
+  display_name: "IBM Carbon"
+  short_description: "Design enterprise tables with scoped batch actions"
+  default_prompt: "Use $ibm-carbon to design a table where operators can select and update several jobs safely."

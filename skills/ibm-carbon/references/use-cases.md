@@ -1,0 +1,22 @@
+# IBM Carbon · One command, several records
+
+## Documented behavior
+
+The [Carbon data table guidelines](https://carbondesignsystem.com/components/data-table/usage/) describe selectable and expandable rows. The header checkbox can indicate a subset. Entering batch mode exposes commands at the table level and disables individual row menus and actions. This makes a change in command scope visible before execution.
+
+## Apply to an operations console
+
+| Task | tastekit adaptation | Failure to check |
+| --- | --- | --- |
+| Admin dashboard | Open the failed imports table from the failed-job count. Preserve the scope while expanding diagnostics. | A status count includes jobs outside the visible workspace. |
+| Create | Put a single new import in the browse toolbar. Keep its scope independent from selected rows. | New import inherits the selected set as targets by accident. |
+| View | Let expansion reveal errors without selecting the job. | Reading details changes the batch count. |
+| Edit | Keep row actions available in browse mode. Expose only applicable group actions after selection. | A row edit and batch update compete over a single record. |
+| Delete | Show the affected count and any blocked rows before committing. Reconcile outcomes by stable ID. | Retrying failures also resubmits successful deletions. |
+| Grid layout | Prefer a table for comparison. If a compact card layout is needed, retain explicit checkboxes, the count and the same selection model. | A layout change silently clears or expands the selection. |
+
+## Test partial recovery
+
+In [Failed imports](../assets/jobs.html), select one row and inspect the mixed checkbox and disabled row commands. Select all and retry. Two jobs queue. Catalog remains selected because the first attempt failed. Retry only Catalog. No eligible jobs should remain.
+
+The controlled failure, retry policy and job data are local teaching choices. A provider with uncertain outcomes needs a status check before retry. For a collection used only for browsing, omit selection mode until a real multi-record task exists.

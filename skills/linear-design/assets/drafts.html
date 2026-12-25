@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interrupted issue creation · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .7rem 0 1rem }
+  h2 { font-size: 1.1rem }
+  p { margin: .65rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  section, dialog { background: white; border: 1px solid #dadeda; border-radius: .75rem; padding: 1rem; margin: .8rem 0 }
+  dialog { margin: auto; width: min(92%,26rem); color: inherit }
+  dialog::backdrop { background: #1b273565 }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem }
+  button, input { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid #b5bdc7; border-radius: .45rem; max-width: 100%; padding: .45rem .75rem }
+  input { display: block; width: 100%; margin: .35rem 0 1rem }
+  button { cursor: pointer; font-weight: 550; font-size: .9rem; overflow-wrap: anywhere }
+  button:hover { border-color: currentColor }
+  button:disabled { opacity: .5; cursor: default }
+  .primary { background: #193d36; color: white; border-color: #193d36 }
+  .danger { color: #a62819 }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [role=status] { color: #145b49 }
+  [hidden] { display: none !important }
+</style>
+<main>
+  <small>Issue tracker · Local simulation · One draft at a time</small>
+  <h1>Engineering</h1>
+  <nav class="row" aria-label="Workspace">
+    <button id="queue">My issues</button><button id="drafts">Drafts (0)</button>
+    <button class="primary" id="create">New issue</button>
+  </nav>
+  <p class="note">Start typing, then switch to My issues. Reopen New issue. Now press Escape and save the draft explicitly.</p>
+  <section id="list">
+    <h2>My issues</h2>
+    <div id="items"><p>ENG-42 · Investigate login timeout</p></div>
+  </section>
+  <section id="saved" hidden>
+    <h2>Saved drafts</h2>
+    <p id="none">No saved drafts.</p>
+    <button id="resume" hidden></button>
+  </section>
+  <section id="composer" hidden>
+    <h2>New issue</h2>
+    <form>
+      <label>Title<input id="title" required maxlength="100"></label>
+      <div class="row"><button id="close" type="button">Close</button><button class="primary">Create issue</button></div>
+    </form>
+  </section>
+  <p role="status"></p>
+  <dialog aria-labelledby="question">
+    <h2 id="question">Save this issue as a draft?</h2>
+    <p>This demo keeps saved drafts in the Drafts view until reload.</p>
+    <div class="row"><button id="keep" autofocus>Keep writing</button><button class="danger" id="discard">Discard</button><button class="primary" id="save">Save draft</button></div>
+  </dialog>
+</main>
+<script type="module">
+  const $ = selector => document.querySelector(selector);
+  const title = $('#title');
+  let temporary = '', saved = '', number = 43;
+  function view(id, notice = '') {
+    for (const section of document.querySelectorAll('section')) section.hidden = section.id !== id;
+    $('#drafts').textContent = saved ? 'Drafts (1)' : 'Drafts (0)';
+    $('#none').hidden = Boolean(saved);
+    $('#resume').hidden = !saved;
+    $('#resume').textContent = saved;
+    $('#create').disabled = id === 'composer' || Boolean(saved);
+    $('[role=status]').textContent = notice;
+  }
+  function switchView(destination) {
+    if (!$('#composer').hidden) {
+      if (saved) saved = title.value.trim() || saved;
+      else temporary = title.value.trim();
+    }
+    view(destination, temporary ? 'Temporary draft. Choose New issue to resume.' :
+      saved ? 'Resume the saved issue from Drafts.' : '');
+  }
+  $('#queue').onclick = () => switchView('list');
+  $('#drafts').onclick = () => switchView('saved');
+  function compose(text) {
+    title.value = text;
+    view('composer');
+    title.focus();
+  }
+  $('#create').onclick = () => compose(temporary);
+  $('#resume').onclick = () => compose(saved);
+  function exit(action) {
+    $('dialog').close();
+    saved = action === 'save' ? title.value.trim() : '';
+    temporary = '';
+    view('list', saved ? 'Saved to Drafts.' : action === 'create' ? 'Issue created.' : 'Composer closed.');
+    $(saved ? '#drafts' : '#create').focus();
+  }
+  function requestClose() {
+    if (title.value.trim() || saved) {
+      $('#save').disabled = !title.value.trim();
+      $('dialog').showModal();
+    } else exit('discard');
+  }
+  $('#close').onclick = requestClose;
+  $('#composer').onkeydown = event => {
+    if (event.key === 'Escape') { event.preventDefault(); requestClose(); }
+  };
+  $('#keep').onclick = () => { $('dialog').close(); title.focus(); };
+  $('#save').onclick = () => exit('save');
+  $('#discard').onclick = () => exit('discard');
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    if (!title.value.trim()) return title.focus();
+    const issue = document.createElement('p');
+    issue.textContent = 'ENG-' + number++ + ' · ' + title.value.trim();
+    $('#items').prepend(issue);
+    exit('create');
+  };
+</script>
+</html>

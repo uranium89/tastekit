@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One-off invoices · tastekit study</title>
+<style>
+  :root { color: #20252f; background: #fafaf8; font: 100%/1.5 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  body { max-width: 44rem; padding: clamp(1rem,4vw,2.25rem); margin: auto; overflow-wrap: anywhere }
+  h1 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.2; margin: .7rem 0 1rem }
+  h2 { font-size: 1.1rem }
+  p { margin: .65rem 0 }
+  small, .note { color: #525e6e; font-size: .86rem }
+  section, dialog { background: white; border: 1px solid #dadeda; border-radius: .75rem; padding: 1rem; margin: .8rem 0 }
+  dialog { margin: auto; width: min(92%,26rem); color: inherit }
+  dialog::backdrop { background: #1b273565 }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem }
+  button, input, select { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid #b5bdc7; border-radius: .45rem; max-width: 100%; padding: .45rem .75rem }
+  input, select { display: block; width: 100%; margin: .35rem 0 1rem }
+  button { cursor: pointer; font-weight: 550; font-size: .9rem; overflow-wrap: anywhere }
+  button:hover { border-color: currentColor }
+  button:disabled { opacity: .5; cursor: default }
+  .primary { background: #193d36; color: white; border-color: #193d36 }
+  .danger { color: #a62819 }
+  :focus-visible { outline: 3px solid #296ad8; outline-offset: 2px }
+  [role=status] { color: #145b49 }
+  [hidden] { display: none !important }
+  #list section { margin: .4rem 0 }
+  #list button { text-align: left; border: 0; padding: .25rem; color: #184f7a }
+  .amount { font-variant-numeric: tabular-nums; font-size: 1.35rem }
+  #record { display: grid; gap: .75rem }
+</style>
+<main>
+  <small>Billing desk · Local simulation · No messages or charges</small>
+  <div id="home">
+    <div class="row"><h1>One-off invoices</h1><button class="primary" id="create">Create invoice</button></div>
+    <p class="note">Open a draft, change the quantity and leave the editor. Reopen it and finalize to see which actions remain.</p>
+    <div id="list"></div>
+  </div>
+  <section id="record" hidden>
+    <div class="row"><strong id="identity"></strong><button id="leave">Back to invoices</button></div>
+    <h1 tabindex="-1" id="title"></h1>
+    <div id="fields">
+      <label>Customer<select id="customer"><option>Orchard Studio</option><option>Harbor Press</option></select></label>
+      <label>Seats at $12.00 per seat<input type="number" id="seats" required min="1" max="100"></label>
+      <small>Use 1–100 whole seats. Changes stay in the draft when you leave.</small>
+    </div>
+    <div id="summary"></div>
+    <strong id="total" class="amount"></strong>
+    <p class="note" id="effect"></p>
+    <div class="row"><button class="danger" id="remove"></button><button id="next" class="primary"></button></div>
+  </section>
+  <p role="status"></p>
+  <dialog aria-labelledby="question">
+    <h2 id="question"></h2><p id="consequence"></p>
+    <div class="row"><button autofocus id="cancel">Cancel</button><button class="danger" id="commit"></button></div>
+  </dialog>
+</main>
+<script type="module">
+  const $ = selector => document.querySelector(selector);
+  const invoices = [
+    { id: 41, customer: 'Orchard Studio', seats: '3', state: 'Draft' },
+    { id: 40, customer: 'Harbor Press', seats: '6', state: 'Paid' }
+  ];
+  const amount = n => '$' + (Number(n) * 12).toFixed(2);
+  const valid = n => Number.isInteger(+n) && +n >= 1 && +n <= 100;
+  let invoice, nextId = 42;
+  function home(message = '') {
+    $('#record').hidden = true;
+    $('#home').hidden = false;
+    $('#list').replaceChildren();
+    let target = $('#create');
+    for (const row of invoices) {
+      const item = document.createElement('section');
+      item.className = 'row';
+      const button = document.createElement('button');
+      button.textContent = '#' + row.id + ' · ' + row.customer;
+      button.onclick = () => openRecord(row);
+      if (row === invoice) target = button;
+      const detail = document.createElement('span');
+      detail.textContent = row.state + ' · ' + (valid(row.seats) ? amount(row.seats) : 'Needs quantity');
+      item.append(button, detail);
+      $('#list').append(item);
+    }
+    $('[role=status]').textContent = message;
+    if (invoice) target.focus();
+  }
+  $('#create').onclick = () => {
+    const row = { id: nextId++, state: 'Draft', customer: 'Orchard Studio', seats: '1' };
+    invoices.unshift(row);
+    openRecord(row);
+  };
+  function openRecord(row, review = false) {
+    invoice = row;
+    $('#home').hidden = true;
+    $('#record').hidden = false;
+    $('[role=status]').textContent = '';
+    const draft = row.state === 'Draft';
+    const editable = draft && !review;
+    $('#identity').textContent = 'Invoice #' + row.id + ' · ' + row.state;
+    $('#title').textContent = review ? 'Review invoice' : draft ? 'Edit draft' : row.customer;
+    $('#fields').hidden = !editable;
+    $('#customer').value = row.customer;
+    $('#seats').value = row.seats;
+    $('#summary').hidden = editable;
+    $('#summary').textContent = row.customer + ' · ' + row.seats + ' seats × $12.00';
+    $('#effect').textContent = review ? 'Finalizing locks the items in this example. The invoice becomes open and unpaid.'
+      : ({ Draft: 'Leaving saves a draft in this tab. Nothing is sent.', Open: 'Unpaid. Voiding retains the record and ends collection.',
+        Void: 'Canceled. Retained for reference.', Paid: 'Paid. Retained for reference.' })[row.state];
+    $('#remove').hidden = !draft && row.state !== 'Open';
+    $('#remove').textContent = review ? 'Keep editing' : draft ? 'Delete draft' : 'Void invoice';
+    $('#remove').classList.toggle('danger', !review);
+    $('#remove').onclick = review ? () => openRecord(row) : requestRemoval;
+    $('#next').hidden = !draft;
+    $('#next').textContent = review ? 'Finalize invoice' : 'Review';
+    $('#next').onclick = () => {
+      if (!review) return openRecord(row, true);
+      row.state = 'Open';
+      openRecord(row);
+    };
+    calculate();
+    $('#title').focus();
+  }
+  function calculate() {
+    const ok = valid(invoice.seats);
+    $('#total').textContent = ok ? amount(invoice.seats) + ' USD' : 'Check quantity';
+    $('#next').disabled = !ok;
+  }
+  $('#fields').oninput = () => {
+    invoice.customer = $('#customer').value;
+    invoice.seats = $('#seats').value;
+    calculate();
+  };
+  $('#leave').onclick = () => home(invoice.state === 'Draft' ? 'Draft saved in this tab.' : '');
+  function requestRemoval() {
+    const draft = invoice.state === 'Draft';
+    $('#question').textContent = (draft ? 'Delete draft #' : 'Void invoice #') + invoice.id + '?';
+    $('#consequence').textContent = invoice.customer + (draft ? ' · This draft will disappear.' : ' · This unpaid invoice will stay visible as void.');
+    $('#commit').textContent = draft ? 'Delete draft' : 'Void invoice';
+    $('dialog').showModal();
+  }
+  $('#cancel').onclick = () => $('dialog').close();
+  $('#commit').onclick = () => {
+    $('dialog').close();
+    if (invoice.state === 'Draft') {
+      invoices.splice(invoices.indexOf(invoice), 1);
+      home('Draft deleted.');
+    } else if (invoice.state === 'Open') {
+      invoice.state = 'Void';
+      openRecord(invoice);
+    }
+  };
+  home();
+</script>
+</html>
