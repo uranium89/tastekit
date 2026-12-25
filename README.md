@@ -6,6 +6,14 @@ Open-source interaction design and system-selection skills for **Codex, Claude C
 npx skills add uranium89/tastekit
 ```
 
+Want one front-door skill that **automatically picks and applies the right UX rules** for you? Start with [tastekit-mode](skills/tastekit-mode/SKILL.md):
+
+```sh
+npx skills add uranium89/tastekit --skill tastekit-mode
+```
+
+> Use `$tastekit-mode` to build a settings form with unsaved changes and a delete danger zone.
+
 Choose skills and agents in the [skills CLI](https://github.com/vercel-labs/skills). To try the examples offline, open [index.html](index.html) in a local checkout. The browser examples use fictional data and reset on reload.
 
 ## Nine interaction studies
@@ -26,10 +34,11 @@ Choose skills and agents in the [skills CLI](https://github.com/vercel-labs/skil
 
 Each study links to primary sources and distinguishes documented behavior from tastekit's adaptations. See the [UX decision matrix](docs/decision-matrix.md) to compare exit/recovery models and design system foundations by team shape.
 
-## Seven workflow guides
+## Eight workflow guides
 
 | Skill | Use it to decide |
 | --- | --- |
+| [tastekit-mode](skills/tastekit-mode/SKILL.md) | One front-door router that auto-selects UX rules, checks invariants and reports proof. |
 | [admin-dashboard](skills/admin-dashboard/SKILL.md) | How do counts lead to filtered records? Which rows will a bulk action affect? |
 | [item-management](skills/item-management/SKILL.md) | What gets saved, discarded or restored when creating, viewing, editing or deleting a record? |
 | [grid-layout](skills/grid-layout/SKILL.md) | How many cards fit? What happens to order, selection and focus when switching views? |

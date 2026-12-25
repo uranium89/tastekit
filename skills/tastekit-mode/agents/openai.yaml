@@ -1,0 +1,4 @@
+interface:
+  display_name: "TasteKit mode"
+  short_description: "Auto-route UI tasks to TasteKit UX rules and checks"
+  default_prompt: "Use $tastekit-mode to automatically apply the right UX rules and checks to this UI task."
